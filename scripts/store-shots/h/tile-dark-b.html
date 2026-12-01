@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/pages/pages.css">
+<style>
+  html, body { margin: 0; width: 440px; height: 280px; overflow: hidden; font-family: "Outfit", "Segoe UI", system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased; }
+  .p-canvas {
+    position: relative; width: 440px; height: 280px; overflow: hidden;
+    background:
+      radial-gradient(64% 80% at 96% 6%, rgba(242, 122, 54, .38) 0%, rgba(242, 122, 54, 0) 60%),
+      radial-gradient(62% 78% at 4% 96%, rgba(165, 148, 227, .30) 0%, rgba(165, 148, 227, 0) 62%),
+      linear-gradient(150deg, #321F46 0%, #1C1129 60%, #130B1D 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 18px 24px 18px; box-sizing: border-box;
+  }
+  .p-icon {
+    position: relative; z-index: 2;
+    width: 60px; height: 60px; border-radius: 15px; overflow: hidden;
+    box-shadow: 0 14px 28px -8px rgba(4, 1, 10, .82), 0 4px 10px -2px rgba(4, 1, 10, .55), inset 0 0 0 1px rgba(255, 255, 255, .10);
+    margin-bottom: 12px;
+  }
+  .p-icon svg { display: block; width: 100%; height: 100%; }
+
+  h1 {
+    position: relative; z-index: 2;
+    margin: 0; text-align: center; font-size: 37px; font-weight: 700; line-height: 1.05; letter-spacing: -.035em; color: #FFFDFB;
+    text-shadow: 0 3px 14px rgba(8, 3, 16, .42);
+  }
+  h1 .hl { color: #FF9A54; }
+
+  .p-sub {
+    position: relative; z-index: 2;
+    margin: 8px 0 0; font-size: 13.5px; font-weight: 500; letter-spacing: -.01em; color: rgba(244, 236, 252, .74);
+  }
+
+  .p-logos {
+    position: relative; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; margin-top: 20px;
+    color: rgba(255, 253, 251, .78);
+  }
+  .lg {
+    display: inline-flex; align-items: center; justify-content: center; flex: none;
+    line-height: 1; white-space: nowrap;
+  }
+  .lg-yt { gap: 4px; font-size: 13px; font-weight: 700; letter-spacing: -.03em; }
+  .lg-yt svg { width: 19px; height: 13.5px; display: block; }
+
+  .lg-nf { font-size: 13.5px; font-weight: 800; letter-spacing: .05em; }
+
+  .lg-prime {
+    flex-direction: column; gap: 1px; font-size: 11px; font-weight: 700; letter-spacing: -.02em;
+    transform: translateY(2.5px);
+  }
+  .lg-prime svg { width: 38px; height: 6px; display: block; }
+
+  .lg-hbo svg { height: 13px; width: auto; display: block; }
+
+  .lg-udemy {
+    position: relative; font-size: 13.5px; font-weight: 700; letter-spacing: -.025em;
+    padding-top: 4px; transform: translateY(-2px);
+  }
+  .lg-udemy svg { position: absolute; left: 0.5px; top: 0; width: 7.5px; height: 4.5px; display: block; }
+
+  .lg-web { gap: 4px; font-size: 12.5px; font-weight: 650; letter-spacing: -.01em; }
+  .lg-web svg { width: 14.5px; height: 14.5px; display: block; }
+</style>
+</head>
+<body>
+  <div class="p-canvas grain">
+    <div class="p-icon">
+      <svg viewBox="0 0 128 128"><defs><linearGradient id="db-bg" x1="12%" y1="6%" x2="88%" y2="96%"><stop offset="0%" stop-color="#3E2854"/><stop offset="100%" stop-color="#1E132B"/></linearGradient><radialGradient id="db-gl" cx="82%" cy="18%" r="58%"><stop offset="0%" stop-color="#F27A36" stop-opacity=".28"/><stop offset="100%" stop-color="#F27A36" stop-opacity="0"/></radialGradient><linearGradient id="db-bk" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF9B54"/><stop offset="100%" stop-color="#E85E24"/></linearGradient><mask id="db-cut"><rect width="128" height="128" fill="#fff"/><rect x="16" y="38" width="74" height="74" rx="22" fill="#000"/></mask></defs><rect width="128" height="128" rx="30" fill="url(#db-bg)"/><rect width="128" height="128" rx="30" fill="url(#db-gl)"/><rect x="44" y="22" width="62" height="62" rx="17" fill="url(#db-bk)" mask="url(#db-cut)"/><rect x="22" y="44" width="62" height="62" rx="17" fill="#FFFDFB"/><rect x="33" y="64" width="21" height="9.5" rx="4.75" fill="#2D2134"/><rect x="57.5" y="64" width="15.5" height="9.5" rx="4.75" fill="#F27A36"/><rect x="33" y="78" width="31" height="9.5" rx="4.75" fill="#9D8CE0"/></svg>
+    </div>
+
+    <h1>Dual Subtitles.<br>Words That <span class="hl">Stick.</span></h1>
+    <p class="p-sub">Instant lookup · Pre-video quiz · Spaced review</p>
+
+    <div class="p-logos" aria-label="Works on video platforms and across the web">
+      <span class="lg lg-yt">
+        <svg viewBox="0 0 28 20" fill="currentColor"><path d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9zM11.2 14.3V5.7L18.5 10l-7.3 4.3z"/></svg>
+        <span>YouTube</span>
+      </span>
+
+      <span class="lg lg-nf">NETFLIX</span>
+
+      <span class="lg lg-prime">
+        <span>prime video</span>
+        <svg viewBox="0 0 46 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 2c10 4.8 26 4.8 36 .2"/>
+          <path d="M37.5 1.2l3.8.8-1.4 3.5"/>
+        </svg>
+      </span>
+
+      <span class="lg lg-hbo">
+        <svg viewBox="0 0 64 22" fill="currentColor">
+          <path d="M1 1h6.2v7.6h6.4V1h6.2v20h-6.2v-7.4H7.2V21H1V1zm21.8 0h10.8c4.4 0 7.2 2.1 7.2 5.4 0 2.1-1.2 3.7-3.1 4.4 2.3.7 3.7 2.4 3.7 4.8 0 3.6-2.9 5.4-7.6 5.4H22.8V1zm6.1 7.8h3.7c1.4 0 2.2-.6 2.2-1.7s-.8-1.7-2.2-1.7h-3.7v3.4zm0 7.8h4.1c1.6 0 2.4-.7 2.4-1.9s-.9-1.9-2.4-1.9h-4.1v3.8z"/>
+          <path fill-rule="evenodd" d="M52.8.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4zm0 5.3a4.9 4.9 0 1 0 0 9.8 4.9 4.9 0 0 0 0-9.8z"/>
+          <circle cx="52.8" cy="11" r="2.7"/>
+        </svg>
+      </span>
+
+      <span class="lg lg-udemy">
+        <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M1.2 4.8L5 1.3l3.8 3.5"/></svg>
+        <span>udemy</span>
+      </span>
+
+      <span class="lg lg-web">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9.5"/>
+          <ellipse cx="12" cy="12" rx="4.6" ry="9.5"/>
+          <line x1="2.5" y1="12" x2="21.5" y2="12"/>
+        </svg>
+        <span>Web</span>
+      </span>
+    </div>
+  </div>
+</body>
+</html>

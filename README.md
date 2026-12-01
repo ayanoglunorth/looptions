@@ -50,7 +50,7 @@ Looptions is a Chrome extension that finds the subtitles a video player has alre
 
 | Default | Action |
 | --- | --- |
-| `Ctrl+M` | Swap the language in key switch mode |
+| `Ctrl+M` (or wheel click on the video) | Swap the language in key switch mode |
 | `Alt+Z` / `Alt+X` / `Alt+C` | Previous line / repeat the line (plays if paused) / next line |
 | `Alt+V` | Turn pause at the end of each line on or off (the line stays on screen) |
 | Unassigned | Speed up / slow down, seek back / forward |

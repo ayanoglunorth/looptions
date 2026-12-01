@@ -17,6 +17,7 @@
     ['İkisi birlikte', 'Both together', 'Beide zusammen', 'Ambos a la vez', 'Les deux ensemble', 'Оба сразу'],
     ['Tuşla geçiş', 'Switch with a key', 'Per Taste wechseln', 'Cambiar con una tecla', 'Basculer avec une touche', 'Переключение клавишей'],
     ['Dil değiştirme tuşu', 'Language switch key', 'Taste zum Sprachwechsel', 'Tecla para cambiar de idioma', 'Touche de changement de langue', 'Клавиша смены языка'],
+    ['Videonun üstünde fare tekerleğine basmak da dili değiştirir.', 'Pressing the mouse wheel over the video also switches the language.', 'Das Mausrad über dem Video zu drücken wechselt ebenfalls die Sprache.', 'Pulsar la rueda del ratón sobre el vídeo también cambia el idioma.', 'Appuyer sur la molette de la souris sur la vidéo change aussi la langue.', 'Нажатие на колесо мыши над видео тоже переключает язык.'],
     ['Dil değiştirme', 'Language switch', 'Sprachwechsel', 'Cambio de idioma', 'Changement de langue', 'Смена языка'],
     ['Satırlar birlikte değişsin', 'Change lines together', 'Zeilen gemeinsam wechseln', 'Cambiar las líneas juntas', 'Changer les lignes ensemble', 'Менять строки вместе'],
     ['Altyazı stili', 'Subtitle style', 'Untertitelstil', 'Estilo de subtítulos', 'Style des sous-titres', 'Стиль субтитров'],

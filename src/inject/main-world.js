@@ -68,8 +68,27 @@
     return out;
   };
 
+  // Only prime YouTube captions while the extension is enabled, and track whether we turned them on so we can turn them back off.
+  const primeYouTube = (pl, state) => {
+    if (!state.enabled || state.url || !pl) return false;
+    const list = pl.getPlayerResponse?.()?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
+    if (!list.length) return false;
+    const alreadyOn = !!pl.getOption?.('captions', 'track')?.languageCode;
+    if (!alreadyOn) state.forced = true;
+    pl.loadModule?.('captions');
+    pl.setOption?.('captions', 'track', { languageCode: list[0].languageCode });
+    return true;
+  };
+
+  const restoreYouTube = (pl, state) => {
+    if (!state.forced) return false;
+    state.forced = false;
+    pl?.setOption?.('captions', 'track', {});
+    return true;
+  };
+
   if (typeof window === 'undefined') {
-    module.exports = { looksLikeSubtitle, parsePlayerjsSubtitle, extractNetflixTracks, buildYouTubeTracks };
+    module.exports = { looksLikeSubtitle, parsePlayerjsSubtitle, extractNetflixTracks, buildYouTubeTracks, primeYouTube, restoreYouTube };
     return;
   }
   if (window.__looptionsMain) return;
@@ -91,13 +110,30 @@
   };
   const reset = () => { sentUrls.clear(); queue.length = 0; emit({ kind: 'reset' }); };
 
-  const yt = { url: null, langs: [] };
+  const isYT = /(^|\.)youtube\.com$/.test(location.hostname);
+  const yt = { url: null, langs: [], enabled: false, forced: false, timer: 0 };
+  const ytRestore = () => { try { restoreYouTube(document.getElementById('movie_player'), yt); } catch {} };
+  const ytSchedule = () => {
+    if (!isYT || !yt.enabled || yt.url) return;
+    clearTimeout(yt.timer);
+    yt.timer = setTimeout(() => {
+      yt.timer = 0;
+      try { primeYouTube(document.getElementById('movie_player'), yt); } catch {}
+    }, 1500);
+  };
   const ytBodies = new Map(); // "v|lang|kind|tlang" -> Promise<text> of responses YouTube itself fetched
   const ytKey = u => { const p = new URL(u, location.href).searchParams; return ['v', 'lang', 'kind', 'tlang'].map(k => p.get(k) || '').join('|'); };
   document.addEventListener('looptions:to-page', e => {
     let m; try { m = JSON.parse(e.detail); } catch { return; }
     if (m.kind === 'hello') queue.forEach(q => document.dispatchEvent(new CustomEvent('looptions:to-ext', { detail: JSON.stringify(q) })));
-    if (m.kind === 'prefs') { yt.langs = m.langs; if (yt.url) ytEmit(); }
+    if (m.kind === 'prefs') {
+      yt.langs = m.langs || [];
+      const wasEnabled = yt.enabled;
+      yt.enabled = !!m.enabled;
+      if (!yt.enabled) { clearTimeout(yt.timer); yt.timer = 0; ytRestore(); }
+      else if (yt.url) ytEmit();
+      else if (!wasEnabled) ytSchedule();
+    }
     if (m.kind === 'fetch') {
       // Reuse a body YouTube's player already downloaded: every extra timedtext request counts toward its rate limit.
       const cached = /\/api\/timedtext/.test(m.url) && ytBodies.get(ytKey(m.url));
@@ -121,7 +157,7 @@
       body.catch(() => ytBodies.delete(ytKey(url)));
       if (ytBodies.size > 30) ytBodies.clear();
       ytBodies.set(ytKey(url), body);
-      if (!/[?&]tlang=/.test(url)) { yt.url = url; ytEmit(); }
+      if (!/[?&]tlang=/.test(url)) { yt.url = url; ytEmit(); body.finally(ytRestore); }
       return;
     }
     if (!SUB_URL.test(url) && !/vtt|subrip|ttml/i.test(type)) return;
@@ -208,17 +244,11 @@
     const list = pr?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
     if (yt.url && list.length) emitTracks(buildYouTubeTracks(yt.url, list, yt.langs));
   }
-  if (/(^|\.)youtube\.com$/.test(location.hostname)) {
-    document.addEventListener('yt-navigate-start', () => { yt.url = null; reset(); });
-    // The timedtext request (with its token) only happens once captions load; ask the player to load them.
+  if (isYT) {
+    document.addEventListener('yt-navigate-start', () => { clearTimeout(yt.timer); yt.timer = 0; ytRestore(); yt.url = null; reset(); });
+    // The timedtext request (with its token) only happens once captions load; ask the player to load them while enabled.
     // shortcut: uses the player's undocumented API; if it changes, the user turns captions on once by hand.
-    document.addEventListener('yt-navigate-finish', () => setTimeout(() => {
-      try {
-        const pl = document.getElementById('movie_player');
-        const list = pl?.getPlayerResponse?.()?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
-        if (!yt.url && list.length) { pl.loadModule?.('captions'); pl.setOption?.('captions', 'track', { languageCode: list[0].languageCode }); }
-      } catch {}
-    }, 1500));
+    document.addEventListener('yt-navigate-finish', () => { if (yt.enabled) ytSchedule(); });
   }
 
   // ---- Netflix ----

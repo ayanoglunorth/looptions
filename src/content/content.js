@@ -401,10 +401,22 @@
     if (!e.ctrlKey && !e.altKey && !e.metaKey && !e.shiftKey) swallowUps = false;
   }, true);
 
+  // Wheel-button click on the video swaps the language like the shortcut. Anywhere else, and on links, the browser keeps its own middle-click.
+  addEventListener('mousedown', e => {
+    if (e.button !== 1 || !on() || e.composedPath().some(n => n.tagName === 'A')) return;
+    const r = pickVideo()?.getBoundingClientRect();
+    if (!r || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    e.preventDefault(); // also stops the browser's autoscroll
+    e.stopPropagation();
+    send({ type: 'toggle' });
+  }, true);
+
+  const syncPagePrefs = () => toPage({ kind: 'prefs', langs: [prefs.primary, prefs.secondary], enabled: on() });
+
   chrome.storage.onChanged.addListener((ch, area) => {
     if (area === 'sync' && ch.prefs && !editing) {
       prefs = DS.mergePrefs(ch.prefs.newValue);
-      toPage({ kind: 'prefs', langs: [prefs.primary, prefs.secondary] });
+      syncPagePrefs();
       apply();
     }
   });
@@ -419,7 +431,7 @@
     prefs = DS.mergePrefs((await chrome.storage.sync.get('prefs')).prefs);
     const hello = await send({ type: 'hello' });
     if (hello) { myFrame = hello.frameId; data = { tracks: hello.tracks, sel: hello.sel }; }
-    toPage({ kind: 'prefs', langs: [prefs.primary, prefs.secondary] });
+    syncPagePrefs();
     toPage({ kind: 'hello' }); // main-world.js replays what it saw before this script loaded
     scan();
     apply();

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Looptions – Çift Altyazı",
-  "version": "1.2",
+  "version": "1.2.1",
   "minimum_chrome_version": "111",
   "description": "Video oynatıcılardaki altyazıları bulur, iki dili aynı anda gösterir.",
   "permissions": ["storage", "webRequest", "favicon"],

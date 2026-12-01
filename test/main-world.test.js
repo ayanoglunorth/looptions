@@ -55,3 +55,41 @@ test('looksLikeSubtitle checks body signatures', () => {
   assert.ok(MW.looksLikeSubtitle('﻿1\r\n00:00:01,000 --> 00:00:02,000\r\nx'));
   assert.ok(!MW.looksLikeSubtitle('{"a":1}'));
 });
+
+test('primeYouTube does nothing when disabled, and restores captions only when it turned them on', () => {
+  const makePlayer = (activeTrack = {}) => {
+    const calls = [];
+    return {
+      calls,
+      getPlayerResponse: () => ({ captions: { playerCaptionsTracklistRenderer: { captionTracks: [{ languageCode: 'en' }] } } }),
+      getOption: () => activeTrack,
+      loadModule: mod => calls.push(['loadModule', mod]),
+      setOption: (mod, key, val) => calls.push(['setOption', mod, key, val]),
+    };
+  };
+
+  // Disabled: never touches player captions.
+  const plOff = makePlayer();
+  const stOff = { enabled: false, url: null, forced: false };
+  assert.strictEqual(MW.primeYouTube(plOff, stOff), false);
+  assert.deepStrictEqual(plOff.calls, []);
+  assert.strictEqual(stOff.forced, false);
+
+  // Enabled with captions off: primes captions, marks forced, and restore turns them back off once.
+  const pl = makePlayer({});
+  const st = { enabled: true, url: null, forced: false };
+  assert.strictEqual(MW.primeYouTube(pl, st), true);
+  assert.strictEqual(st.forced, true);
+  assert.deepStrictEqual(pl.calls, [['loadModule', 'captions'], ['setOption', 'captions', 'track', { languageCode: 'en' }]]);
+  assert.strictEqual(MW.restoreYouTube(pl, st), true);
+  assert.strictEqual(st.forced, false);
+  assert.deepStrictEqual(pl.calls.at(-1), ['setOption', 'captions', 'track', {}]);
+  assert.strictEqual(MW.restoreYouTube(pl, st), false);
+
+  // Enabled with captions already on: does not mark forced, so restore leaves user captions alone.
+  const plAlready = makePlayer({ languageCode: 'en' });
+  const stAlready = { enabled: true, url: null, forced: false };
+  assert.strictEqual(MW.primeYouTube(plAlready, stAlready), true);
+  assert.strictEqual(stAlready.forced, false);
+  assert.strictEqual(MW.restoreYouTube(plAlready, stAlready), false);
+});
