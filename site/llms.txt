@@ -1,0 +1,9 @@
+# Looptions
+
+> Looptions is a free Chrome extension that shows two subtitle languages together over a video, translates a clicked word, saves it with its sentence and brings it back with spaced repetition. An optional Android app with a home-screen widget practises the same words.
+
+- Chrome Web Store: https://chromewebstore.google.com/detail/jijepgjadamcdinhnbimmegagddommoe
+- Source and README: https://github.com/ayanoglunorth/looptions
+- Android app (APK, Android 8+): https://github.com/ayanoglunorth/looptions/releases/download/android/looptions.apk
+
+Facts: needs a video that already has subtitles; desktop Chrome 111+; languages Turkish, English, Spanish, German, French, Russian; no account, no ads, no analytics; Google sign-in is optional and only backs up and syncs the word notebook; the optional pre-video word quiz works from English to Turkish.

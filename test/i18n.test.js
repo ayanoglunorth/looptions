@@ -40,7 +40,7 @@ test('option labels are translated', () => {
 
 // Every visible text and labelled attribute in the extension pages must have a row (or sit inside a whole-innerHTML row).
 test('page texts all have translations', () => {
-  const skip = new Set(['Loop', 'tions', 'Looptions', '%', 'youtube.com', 'TR', 'EN', 'CSV', 'Anki', 'PDF', '1', '2', '3', '4', '5',
+  const skip = new Set(['Loop', 'tions', 'Looptions', '%', 'youtube.com', 'TR', 'EN', 'CSV', 'Anki', 'PDF', '1', '2', '3', '4', '5', '8', 'G', 'ornek@gmail.com',
     // sample words in the Android-app demo card (decorative, not UI text)
     'mock', 'sis, buğu', 'sahte, taklit', 'kamış', 'alay', 'Next']);
   const missing = [];

@@ -5,7 +5,7 @@
 
   **Watch in the language you are learning. Keep your own language one line below.**
 
-  [Why Looptions](#why-looptions) · [Features](#features) · [Shortcuts](#shortcuts) · [How it works](#how-it-works) · [Install](#install) · [Privacy](#privacy-and-data) · [Development](#development)
+  [Why Looptions](#why-looptions) · [Features](#features) · [On your phone](#on-your-phone) · [Shortcuts](#shortcuts) · [How it works](#how-it-works) · [Install](#install) · [Privacy](#privacy-and-data) · [Development](#development)
 </div>
 
 Looptions is a Chrome extension that finds the subtitles a video player has already loaded and shows two languages over the video at the same time. The language you are learning sits on top in white, your own language below it in yellow. Click a word you do not know and the video pauses with a translation; save it and practice it later with spaced repetition. The player's own subtitles are hidden, so only one layout stays on screen.
@@ -24,6 +24,18 @@ Looptions is a Chrome extension that finds the subtitles a video player has alre
   <img src="docs/store/screenshots/08-popup-en.png" alt="The toolbar popup" width="49%">
 </div>
 
+<div align="center">
+  <img src="docs/media/phone-widget.svg" alt="The Looptions widget on an Android home screen: a saved word is asked, one tap answers it" width="520">
+</div>
+
+## On your phone too
+
+The words you save in Chrome follow you to an Android app with a home-screen widget. Sign in with Google (optional) and the notebook syncs; answer the day's words with one tap on the widget, keep a streak, and open the app for a longer round.
+
+- Download the APK: [`looptions.apk`](https://github.com/ayanoglunorth/looptions/releases/download/android/looptions.apk) (Android 8 or newer). The extension's **Advanced settings → Android app** card shows a QR code for the same file.
+- Sign-in and backup are optional. Without them nothing leaves your browser.
+- Source: [`android/`](android/).
+
 ## Why Looptions
 
 - It reads the player, not the site. Looptions picks up `<track>` elements, `.vtt` and `.srt` requests, HLS playlists, and the JW Player, Video.js and Playerjs objects. That covers most streaming sites and players inside iframes. YouTube, Netflix and Prime Video have their own paths.
@@ -38,7 +50,7 @@ Looptions is a Chrome extension that finds the subtitles a video player has alre
 - Two languages, two modes. In *both together* mode the two lines are stacked. In *key switch* mode one line shows and `Ctrl+M` swaps the language.
 - Six languages, any pair. Turkish, English, Spanish, Russian, German and French. The interface opens in your own language.
 - Click, translate, save. Clicking a word pauses the video and shows the translation above the subtitles. The direction runs from the language of the clicked line to the other one. Pairs that include English also get a dictionary entry.
-- Word quiz before the video. Works for the English → Turkish pair and opens in the first minute of the video. It does not grade you; it shows what you missed. A word is never asked twice. `Skip` or `Esc` leaves at any time. It is off by default and can be turned on in setup or in the popup.
+- Word quiz before the video. Works for the English → Turkish pair and opens in the first minute of the video. It does not grade you; it shows what you missed. A word is never asked twice. `Skip` or `Esc` leaves at any time. It is on by default in the first-run setup (you see what it sends before you continue) and can be turned off there or in the popup. If you skip setup it stays off.
 - Word notebook and practice. Due words (up to 15) are asked in three formats: pick the meaning, fill the blank in the saved sentence, or flip a card. A right answer moves the word up one box, a wrong one sends it back to tomorrow.
 - Playback control. Line skip and repeat, pause at the end of a line, speed up and down (step from 0.05 to 1, range 0.25-4×), and seeking from 1 to 60 seconds. Each key shows a short notice over the video.
 - Subtitle appearance. Five styles (Standard, Cinema, Outline, Line boxes, Minimal), six fonts (Roboto, System, Inter, DM Sans, Nunito Sans, Atkinson Hyperlegible Next), size, background opacity and height. Fonts ship with the extension, including Turkish letters.

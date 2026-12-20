@@ -2,6 +2,7 @@
 (async () => {
   const DS = globalThis.DS;
   const $ = id => document.getElementById(id);
+  $('appQrImg').innerHTML = DS.qrSvg($('appQr').href); // same APK address as the link around it
   const ownName = c => new Intl.DisplayNames([c], { type: 'language' }).of(c);
 
   const stored = (await chrome.storage.sync.get('prefs')).prefs;
@@ -25,6 +26,8 @@
     ['Hazır', 'Bir video aç, altyazıyı oynatıcıdan bir kez aç.'],
   ];
   let step = 0;
+  // The quiz switch starts on, but only once the person has seen it (step 2, with the data note beside it); a returning visit keeps their choice.
+  let quizSeen = stored?.preQuiz !== undefined;
 
   // The level step (vocabulary quiz) exists only for Turkish speakers learning English; everyone else skips it.
   const LEVEL_STEP = 2;
@@ -138,6 +141,7 @@
 
   function go(to) {
     step = to;
+    if (to === LEVEL_STEP && !quizSeen) { quizSeen = true; save({ preQuiz: true }); }
     place = null;
     $('placeResult').hidden = true;
     $('placeStart').hidden = false;
@@ -149,18 +153,20 @@
   }
 
   // Closing works because the extension opened this tab; a manually opened one falls back to settings.
-  const finish = async () => {
+  const SAMPLE_VIDEO = 'https://www.youtube.com/watch?v=_c2e1NcI3Sc';
+  const finish = async (openSample = false) => {
+    if (openSample) await chrome.tabs.create({ url: SAMPLE_VIDEO });
     const tab = await chrome.tabs.getCurrent();
     tab ? chrome.tabs.remove(tab.id) : location.assign('options.html');
   };
 
-  $('flow').addEventListener('submit', e => { e.preventDefault(); step < STAGE.length - 1 ? go(move(1)) : finish(); });
+  $('flow').addEventListener('submit', e => { e.preventDefault(); step < STAGE.length - 1 ? go(move(1)) : finish(true); });
   $('back').addEventListener('click', () => go(move(-1)));
   $('sceneLevels').replaceChildren(...DS.LEVELS.map(l => Object.assign(document.createElement('span'), { textContent: l })));
   $('level').replaceChildren(...DS.LEVELS.map((l, i) => new Option(DS.LEVEL_LABELS[i], l)));
   $('level').addEventListener('change', e => { chrome.storage.local.remove('ability'); save({ level: e.target.value }); });
   $('quizSize').replaceChildren(...DS.QUIZ_SIZES.map(n => new Option(n, n)));
-  $('preQuiz').addEventListener('change', e => save({ preQuiz: e.target.checked }));
+  $('preQuiz').addEventListener('change', e => { quizSeen = true; save({ preQuiz: e.target.checked }); });
   $('quizSize').addEventListener('change', e => save({ quizSize: +e.target.value }));
   $('placeStart').addEventListener('click', () => {
     place = DS.placementStart();
@@ -171,7 +177,7 @@
   $('placeBack').addEventListener('click', () => { place.back(); showPlace(); });
   $('placeYes').addEventListener('click', () => answerPlace(true));
   $('placeNo').addEventListener('click', () => answerPlace(false));
-  $('skip').addEventListener('click', finish);
+  $('skip').addEventListener('click', () => finish());
   for (const b of document.querySelectorAll('.segmented button')) b.addEventListener('click', () => save({ mode: b.dataset.mode }));
   $('size').addEventListener('input', e => save({ size: +e.target.value }));
   $('style').replaceChildren(...DS.STYLES.map(x => new Option(x.label, x.id)));

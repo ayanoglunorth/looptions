@@ -4,18 +4,112 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Looptions - Dual Subtitles & Language Learning for Chrome</title>
-<meta name="description" content="Watch videos with two synced subtitle languages. Click a word to translate it, save it with its sentence, and practice it later. A Chrome extension with no account.">
+<meta name="description" content="Watch videos with two synced subtitle languages. Click a word to translate it, save it with its sentence, and practice it later in Chrome or on an Android home-screen widget. Free, no account needed.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Looptions - Dual Subtitles &amp; Language Learning for Chrome">
+<meta property="og:description" content="Two subtitle languages on the video you already watch. Click a word, save it with its sentence, practice it in Chrome or on your phone.">
+<meta property="og:image" content="https://ayanoglunorth.github.io/looptions/assets/01-overlay.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ayanoglunorth.github.io/looptions/">
+<meta property="og:url" content="https://ayanoglunorth.github.io/looptions/">
 <meta name="theme-color" content="#fcf9fb">
 <link rel="icon" href="assets/icon-128.png">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "SoftwareApplication",
-  "name": "Looptions - Dual Subtitles & Language Learning",
-  "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Chrome",
-  "url": "https://chromewebstore.google.com/detail/jijepgjadamcdinhnbimmegagddommoe"
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Looptions - Dual Subtitles & Language Learning",
+      "alternateName": "Looptions",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Chrome (desktop), Android 8 or newer",
+      "url": "https://chromewebstore.google.com/detail/jijepgjadamcdinhnbimmegagddommoe",
+      "downloadUrl": "https://chromewebstore.google.com/detail/jijepgjadamcdinhnbimmegagddommoe",
+      "image": "assets/icon-128.png",
+      "description": "A Chrome extension that shows two subtitle languages together over a video, translates clicked words, saves them with their sentences and brings them back with spaced repetition. An optional Android app with a home-screen widget practises the same words.",
+      "featureList": [
+        "Two synced subtitle languages over the video",
+        "Click a word to translate it and save it with its sentence",
+        "Spaced repetition practice (1, 3, 7 and 21 days)",
+        "Export to CSV, printable PDF or Anki",
+        "Optional pre-video word quiz (English to Turkish)",
+        "Optional Google sign-in backup and sync",
+        "Android app with a home-screen widget"
+      ],
+      "inLanguage": [
+        "en",
+        "tr",
+        "es",
+        "de",
+        "fr",
+        "ru"
+      ],
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "isAccessibleForFree": true,
+      "sameAs": [
+        "https://github.com/ayanoglunorth/looptions"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How can I watch YouTube or Netflix with two subtitle languages at once?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Install Looptions in Chrome, open a video and turn on subtitles in the player once. Looptions reads the subtitle tracks the player has loaded and shows two languages over the video: the one you are learning on top, your own below. YouTube and Netflix are supported, and so are many other players."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is Looptions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Looptions is a free Chrome extension for learning a language from videos. It shows two subtitle languages together, translates a word when you click it, saves the word with its sentence, and brings it back later with spaced repetition. An Android app with a home-screen widget practises the same words on your phone."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it work on every site and player?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It needs a video that already has subtitles, and it cannot show subtitles from players that hide them from extensions. It does not transcribe audio, and it only runs on desktop Chrome."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it free, and do I need an account?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is free, with no ads and no analytics, and it needs no account. Your words stay in your browser. Signing in with Google is optional and only backs up your notebook and syncs it to the Android app."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I practise my saved words on my phone?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The Android app (Android 8 or newer) syncs your saved words after you sign in with Google. Its home-screen widget asks a word and answers with one tap, and the app keeps a daily streak. It is a separate download, not on Google Play; the link is on this page and in the extension's Advanced settings."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which languages does it support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Turkish, English, Spanish, German, French and Russian, in any pair. The interface opens in your own language. The optional pre-video word quiz currently works from English to Turkish."
+          }
+        }
+      ]
+    }
+  ]
 }
 </script>
 </head>
@@ -26,6 +120,7 @@
     <span class="wordmark">Loop<span>tions</span></span>
   </a>
   <nav class="head-nav" aria-label="Main">
+    <a class="hide-s" href="#android"><span class="bi"><span data-l="en">Android</span><span data-l="tr">Android</span></span></a>
     <a class="hide-s" href="#privacy"><span class="bi"><span data-l="en">Privacy</span><span data-l="tr">Gizlilik</span></span></a>
     <a class="hide-s" href="https://looptions-privacy.pages.dev/support" rel="noopener"><span class="bi"><span data-l="en">Support</span><span data-l="tr">Destek</span></span></a>
     <span class="lang-switch" role="group" aria-label="Language">
@@ -95,7 +190,7 @@
         <h2>
           <span class="bi"><span data-l="en">Know the hard words before you press play</span><span data-l="tr">Zor kelimeleri oynat'a basmadan önce gör</span></span>
         </h2>
-        <div class="bi"><p data-l="en">Optional. Before an English video starts, a short quiz picks words coming up that sit above your level. You see the meanings of the ones you miss and can save them. Off by default; the quiz currently works from English to Turkish.</p><p data-l="tr">İsteğe bağlı. İngilizce bir video başlamadan önce kısa bir test, videoda geçecek ve seviyenden zor kelimeleri sorar. Bilmediklerinin anlamını görür, kaydedebilirsin. Varsayılan olarak kapalıdır; test şimdilik İngilizceden Türkçeye çalışır.</p></div>
+        <div class="bi"><p data-l="en">Optional. Before an English video starts, a short quiz picks words coming up that sit above your level. You see the meanings of the ones you miss and can save them. On by default in the setup, where you see what it sends, and easy to turn off; the quiz currently works from English to Turkish.</p><p data-l="tr">İsteğe bağlı. İngilizce bir video başlamadan önce kısa bir test, videoda geçecek ve seviyenden zor kelimeleri sorar. Bilmediklerinin anlamını görür, kaydedebilirsin. Varsayılan olarak kapalıdır; test şimdilik İngilizceden Türkçeye çalışır.</p></div>
       </div>
       <figure class="shot"><img src="assets/05-prep.jpg" width="1280" height="800" loading="lazy" alt="A list of upcoming words with meanings, a Save all button and a Go to the video button"></figure>
     </article>
@@ -116,6 +211,27 @@
           <dd><span class="bi"><span data-l="en">Five caption styles, six fonts, size, background opacity and height. The interface opens in your own language.</span><span data-l="tr">Beş altyazı stili, altı yazı tipi, boyut, arka plan opaklığı ve yükseklik. Arayüz kendi dilinde açılır.</span></span></dd>
         </div>
       </dl>
+    </div>
+  </section>
+
+  <section class="wrap phone-band" id="android">
+    <figure class="phone-fig"><img src="assets/phone-widget.svg" width="520" height="300" loading="lazy" alt="The Looptions widget on an Android home screen: a saved word is asked, one tap answers it"></figure>
+    <div class="phone-text">
+      <h2><span class="bi"><span data-l="en">Your words, on your phone too</span><span data-l="tr">Kelimelerin telefonunda da</span></span></h2>
+      <div class="bi"><p data-l="en">Sign in with Google and the words you save in Chrome appear in the Looptions Android app. A home-screen widget asks one word at a time and you answer with a tap; the app keeps a daily streak. Android 8 or newer. It is a separate download, not on Google Play.</p><p data-l="tr">Google ile giriş yap, Chrome'da kaydettiğin kelimeler Looptions Android uygulamasında görünsün. Ana ekran widget'ı her seferinde bir kelime sorar, tek dokunuşla cevaplarsın; uygulama günlük seri tutar. Android 8 ve üzeri. Ayrı bir indirmedir, Google Play'de değildir.</p></div>
+      <p class="actions"><a class="btn-ghost" href="https://github.com/ayanoglunorth/looptions/releases/download/android/looptions.apk" rel="noopener"><span class="bi"><span data-l="en">Download the Android app (APK)</span><span data-l="tr">Android uygulamasını indir (APK)</span></span></a></p>
+    </div>
+  </section>
+
+  <section class="wrap faq" id="faq">
+    <h2><span class="bi"><span data-l="en">Questions</span><span data-l="tr">Sık sorulanlar</span></span></h2>
+    <div class="faq-list">
+      <details><summary><span class="bi"><span data-l="en">How can I watch YouTube or Netflix with two subtitle languages at once?</span><span data-l="tr">YouTube veya Netflix'i aynı anda iki altyazı diliyle nasıl izlerim?</span></span></summary><div class="bi"><p data-l="en">Install Looptions in Chrome, open a video and turn on subtitles in the player once. Looptions reads the subtitle tracks the player has loaded and shows two languages over the video: the one you are learning on top, your own below. YouTube and Netflix are supported, and so are many other players.</p><p data-l="tr">Chrome'a Looptions'ı kur, videoyu aç ve oynatıcıdan altyazıyı bir kez aç. Looptions oynatıcının yüklediği altyazı parçalarını okur ve videonun üstünde iki dili gösterir: öğrendiğin dil üstte, kendi dilin altta. YouTube ve Netflix desteklenir, birçok başka oynatıcı da.</p></div></details>
+      <details><summary><span class="bi"><span data-l="en">What is Looptions?</span><span data-l="tr">Looptions nedir?</span></span></summary><div class="bi"><p data-l="en">Looptions is a free Chrome extension for learning a language from videos. It shows two subtitle languages together, translates a word when you click it, saves the word with its sentence, and brings it back later with spaced repetition. An Android app with a home-screen widget practises the same words on your phone.</p><p data-l="tr">Looptions, videolardan dil öğrenmek için ücretsiz bir Chrome eklentisidir. İki altyazı dilini birlikte gösterir, tıkladığın kelimeyi çevirir, cümlesiyle kaydeder ve aralıklı tekrarla geri getirir. Ana ekran widget'ı olan Android uygulaması aynı kelimeleri telefonunda çalıştırır.</p></div></details>
+      <details><summary><span class="bi"><span data-l="en">Does it work on every site and player?</span><span data-l="tr">Her sitede ve oynatıcıda çalışır mı?</span></span></summary><div class="bi"><p data-l="en">No. It needs a video that already has subtitles, and it cannot show subtitles from players that hide them from extensions. It does not transcribe audio, and it only runs on desktop Chrome.</p><p data-l="tr">Hayır. Altyazısı olan bir video gerekir; altyazısını eklentilerden gizleyen oynatıcılarda gösteremez. Sesi yazıya dökmez ve yalnızca masaüstü Chrome'da çalışır.</p></div></details>
+      <details><summary><span class="bi"><span data-l="en">Is it free, and do I need an account?</span><span data-l="tr">Ücretsiz mi, hesap gerekir mi?</span></span></summary><div class="bi"><p data-l="en">It is free, with no ads and no analytics, and it needs no account. Your words stay in your browser. Signing in with Google is optional and only backs up your notebook and syncs it to the Android app.</p><p data-l="tr">Ücretsizdir; reklam ve analiz yoktur, hesap gerekmez. Kelimelerin tarayıcında kalır. Google ile giriş isteğe bağlıdır ve yalnızca defterini yedekler, Android uygulamasıyla eşitler.</p></div></details>
+      <details><summary><span class="bi"><span data-l="en">Can I practise my saved words on my phone?</span><span data-l="tr">Kaydettiğim kelimeleri telefonumda çalışabilir miyim?</span></span></summary><div class="bi"><p data-l="en">Yes. The Android app (Android 8 or newer) syncs your saved words after you sign in with Google. Its home-screen widget asks a word and answers with one tap, and the app keeps a daily streak. It is a separate download, not on Google Play; the link is on this page and in the extension's Advanced settings.</p><p data-l="tr">Evet. Android uygulaması (Android 8 ve üzeri), Google ile giriş yapınca kaydettiğin kelimeleri eşitler. Ana ekran widget'ı bir kelime sorar, tek dokunuşla cevaplanır; uygulama günlük seri tutar. Ayrı bir indirmedir, Google Play'de değildir; bağlantı bu sayfada ve eklentinin Gelişmiş ayarlarında.</p></div></details>
+      <details><summary><span class="bi"><span data-l="en">Which languages does it support?</span><span data-l="tr">Hangi dilleri destekler?</span></span></summary><div class="bi"><p data-l="en">Turkish, English, Spanish, German, French and Russian, in any pair. The interface opens in your own language. The optional pre-video word quiz currently works from English to Turkish.</p><p data-l="tr">Türkçe, İngilizce, İspanyolca, Almanca, Fransızca ve Rusça; herhangi bir çiftte. Arayüz kendi dilinde açılır. İsteğe bağlı video öncesi kelime testi şimdilik İngilizceden Türkçeye çalışır.</p></div></details>
     </div>
   </section>
 

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Looptions – Gelişmiş ayarlar</title>
   <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="demos.css">
   <link rel="stylesheet" href="options.css">
 </head>
 <body class="settings">
@@ -14,13 +15,13 @@
         <svg viewBox="0 0 128 128"><defs><linearGradient id="lp-o-bg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FFFBF8"/><stop offset="100%" stop-color="#F1E9FA"/></linearGradient><linearGradient id="lp-o-bk" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#A694EA"/><stop offset="100%" stop-color="#7B65D4"/></linearGradient><linearGradient id="lp-o-fr" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#FF9048"/><stop offset="100%" stop-color="#E3591E"/></linearGradient><mask id="lp-o-cut"><rect width="128" height="128" fill="#fff"/><rect x="16" y="38" width="74" height="74" rx="22" fill="#000"/></mask></defs><rect width="128" height="128" rx="30" fill="url(#lp-o-bg)"/><rect x="44" y="22" width="62" height="62" rx="17" fill="url(#lp-o-bk)" mask="url(#lp-o-cut)"/><rect x="22" y="44" width="62" height="62" rx="17" fill="url(#lp-o-fr)"/><rect x="33" y="64" width="21" height="9.5" rx="4.75" fill="#fff"/><rect x="57.5" y="64" width="15.5" height="9.5" rx="4.75" fill="#FFE29E"/><rect x="33" y="78" width="31" height="9.5" rx="4.75" fill="#fff" fill-opacity=".76"/></svg>
       </span>
       <div class="hello"><h1 class="wordmark">Loop<span>tions</span></h1><small>Gelişmiş ayarlar</small></div>
-      <div class="app-box" id="appBox">
+      <div class="pop-box" id="appBox">
         <button type="button" class="app-btn" id="appBtn" aria-describedby="appPop">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M10.5 18.6h3"/></svg>
           <span>Android uygulaması</span>
         </button>
-        <div class="app-pop" id="appPop" role="tooltip">
-          <div class="app-card">
+        <div class="pop" id="appPop" role="tooltip">
+          <div class="pop-card">
             <div class="app-demo field-peach" aria-hidden="true" translate="no">
               <div class="ph">
                 <div class="ph-bar"><b>9:41</b><i></i></div>
@@ -55,11 +56,30 @@
           </div>
         </div>
       </div>
-      <div class="auth-box" id="authBox">
+      <div class="auth-box pop-box" id="authBox">
         <button type="button" class="auth-btn" id="authBtn" aria-expanded="false" title="Kelimelerini ve ayarlarını yedeklemek için Google ile giriş yap">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 18.5h9a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 6.3 9.2 3.8 3.8 0 0 0 7.5 18.5z"/></svg>
           <span id="authLabel">Verilerini yedekle</span>
         </button>
+<div class="pop pop-auth" role="tooltip">
+          <div class="pop-card">
+            <div class="app-demo field-peach" aria-hidden="true" translate="no">
+              <div class="sd">
+                <div class="sd-f" style="--i:0"><span class="dm-pill"><svg viewBox="0 0 24 24"><path d="M7.5 18.5h9a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 6.3 9.2 3.8 3.8 0 0 0 7.5 18.5z"/></svg><i></i></span><i class="dm-ring" style="left:50%;top:50%"></i></div>
+                <div class="sd-f" style="--i:1"><div class="sd-code"><small></small><b><span>4</span><span>8</span><span>2</span><span>1</span></b></div></div>
+                <div class="sd-f" style="--i:2"><div class="sd-web"><div class="top"><i></i><i></i><i></i><u></u></div><div class="body"><div class="box"><span>4</span><span>8</span><span>2</span><span>1</span></div><div class="go"><b>G</b><i></i></div></div></div></div>
+                <div class="sd-f" style="--i:3"><div class="sd-ok"><span class="dm-pill in"><svg viewBox="0 0 24 24"><path d="M7.5 18.5h9a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 6.3 9.2 3.8 3.8 0 0 0 7.5 18.5z"/></svg><i></i></span><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>ornek@gmail.com</span></div></div>
+              </div>
+            </div>
+            <h3>Verilerini hesabınla yedekle</h3>
+            <ol class="pop-steps">
+              <li>“Verilerini yedekle” düğmesine tıkla.</li>
+              <li>Ekranda çıkan 4 haneli kodu, açılan giriş sayfasına yaz.</li>
+              <li>Google hesabını seç. Hepsi bu kadar.</li>
+            </ol>
+            <p class="app-note">Kelimelerin ve ayarların hesabına yedeklenir; yeni bir tarayıcıda ya da telefonda geri gelir. Giriş isteğe bağlı.</p>
+          </div>
+        </div>
         <div class="auth-menu" id="authMenu" hidden>
           <div class="auth-meta">
             <b id="authEmail"></b>
@@ -70,9 +90,34 @@
           <button type="button" class="auth-item danger" id="authDeleteBtn">Hesabı ve bulut verilerini sil</button>
         </div>
       </div>
-      <a class="rate-link" href="https://chromewebstore.google.com/detail/dual-subtitles-looptions/jijepgjadamcdinhnbimmegagddommoe/reviews" target="_blank" rel="noopener" title="Destek olmak için">
+      <div class="pop-box rate-box">
+        <a class="rate-link" href="https://chromewebstore.google.com/detail/dual-subtitles-looptions/jijepgjadamcdinhnbimmegagddommoe/reviews" target="_blank" rel="noopener" title="Destek olmak için">
         <svg viewBox="0 0 256 256" aria-hidden="true"><path d="M178,36c-20.09,0-37.92,7.93-50,21.56C115.92,43.93,98.09,36,78,36a66.08,66.08,0,0,0-66,66c0,72.34,105.81,130.14,110.31,132.57a12,12,0,0,0,11.38,0C138.19,232.14,244,174.34,244,102A66.08,66.08,0,0,0,178,36Zm-5.49,142.36A328.69,328.69,0,0,1,128,210.16a328.69,328.69,0,0,1-44.51-31.8C61.82,159.77,36,131.42,36,102A42,42,0,0,1,78,60c17.8,0,32.7,9.4,38.89,24.54a12,12,0,0,0,22.22,0C145.3,69.4,160.2,60,178,60a42,42,0,0,1,42,42C220,131.42,194.18,159.77,172.51,178.36Z"/></svg><span>Destek olmak için</span>
       </a>
+        <div class="pop pop-rate" role="tooltip">
+          <div class="pop-card">
+            <div class="app-demo field-peach" aria-hidden="true" translate="no">
+              <div class="rv">
+                <div class="rv-head"><i class="ic"></i><div class="ln"><i></i><i></i></div></div>
+                <div class="rv-stars"><svg style="--k:0" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg style="--k:1" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg style="--k:2" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg style="--k:3" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg><svg style="--k:4" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z"/></svg></div>
+                <div class="rv-body">
+                  <div class="rv-f" style="--i:0"><div class="rv-tab"><span><i></i></span><span class="on"><i></i></span></div></div>
+                  <div class="rv-f" style="--i:1"></div>
+                  <div class="rv-f" style="--i:2"><div class="rv-write"><i></i><i></i><b></b></div></div>
+                  <div class="rv-f" style="--i:3"><div class="rv-thanks"><svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.4-9.3C1.1 8.2 3.2 5 6.4 5c2 0 3.6 1.1 4.6 2.7h2C14 6.1 15.6 5 17.6 5c3.2 0 5.3 3.2 3.8 6.7C19.5 16.4 12 21 12 21z"/></svg></div></div>
+                </div>
+              </div>
+            </div>
+            <h3>5 yıldızla destek ol</h3>
+            <ol class="pop-steps">
+              <li>“Destek olmak için” düğmesine tıkla, Store’daki yorum sayfası açılır.</li>
+              <li>5 yıldızı seç.</li>
+              <li>Birkaç cümle yaz ve yayınla.</li>
+            </ol>
+            <p class="app-note">Yorumların, başkalarının Looptions’ı bulmasına yardım eder. Teşekkürler!</p>
+          </div>
+        </div>
+      </div>
       <div class="power"><span id="powerLabel"></span><button type="button" class="switch" id="enabled" role="switch" aria-checked="true" aria-label="Looptions'ı etkinleştir"></button></div>
     </header>
 

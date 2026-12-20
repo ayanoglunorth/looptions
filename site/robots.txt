@@ -1,0 +1,11 @@
+# Everything is public. OAI-SearchBot is what lets ChatGPT search list the site; Googlebot covers Google Search and its AI features.
+User-agent: *
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+Sitemap: https://ayanoglunorth.github.io/looptions/sitemap.xml

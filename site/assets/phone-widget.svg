@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 300" width="520" height="300" role="img" aria-label="The Looptions widget on an Android home screen: a saved word is asked, one tap answers it, the result shows the meaning.">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB27A"/><stop offset=".55" stop-color="#F6E7F0"/><stop offset="1" stop-color="#B9A8EE"/></linearGradient>
+<style>
+text{font-family:"Segoe UI",system-ui,Helvetica,Arial,sans-serif}
+.q{animation:q 8s infinite}.r{animation:r 8s infinite}.tap{animation:tap 8s infinite}.pick{animation:pick 8s infinite}
+@keyframes q{0%,52%{opacity:1}56%,96%{opacity:0}100%{opacity:1}}
+@keyframes r{0%,52%{opacity:0}56%,94%{opacity:1}98%,100%{opacity:0}}
+@keyframes tap{0%,30%{opacity:0;transform:scale(1.8)}38%{opacity:.9;transform:scale(1)}50%,100%{opacity:0;transform:scale(.8)}}
+@keyframes pick{0%,34%{fill:#EFE9FB}40%,52%{fill:#FFD9BF}56%,100%{fill:#EFE9FB}}
+@media (prefers-reduced-motion:reduce){.q,.r,.tap,.pick{animation:none}.r,.tap{opacity:0}}
+</style>
+</defs>
+<rect width="520" height="300" rx="24" fill="url(#bg)"/>
+<g transform="translate(150 18)">
+<rect width="220" height="276" rx="34" fill="#1d1830"/>
+<rect x="8" y="8" width="204" height="268" rx="28" fill="#8e7bd8" opacity=".55"/>
+<text x="24" y="30" font-size="11" font-weight="700" fill="#fff">9:41</text>
+<g transform="translate(18 52)">
+<rect width="184" height="132" rx="22" fill="#fffaf6"/>
+<rect x="14" y="14" width="16" height="16" rx="5" fill="#F27A36"/>
+<text x="36" y="27" font-size="12" font-weight="700" fill="#2a2140">Looptions</text>
+<text x="170" y="27" font-size="11" font-weight="600" text-anchor="end" fill="#7a6f8f">4 / 10</text>
+<g class="q">
+<text x="14" y="58" font-size="20" font-weight="800" fill="#2a2140">mock</text>
+<rect x="14" y="68" width="76" height="22" rx="11" fill="#EFE9FB"/><text x="52" y="83" font-size="10" font-weight="600" text-anchor="middle" fill="#4e3f86">sis, buğu</text>
+<rect class="pick" x="94" y="68" width="76" height="22" rx="11" fill="#EFE9FB"/><text x="132" y="83" font-size="10" font-weight="600" text-anchor="middle" fill="#4e3f86">sahte, taklit</text>
+<rect x="14" y="96" width="76" height="22" rx="11" fill="#EFE9FB"/><text x="52" y="111" font-size="10" font-weight="600" text-anchor="middle" fill="#4e3f86">kamış</text>
+<rect x="94" y="96" width="76" height="22" rx="11" fill="#EFE9FB"/><text x="132" y="111" font-size="10" font-weight="600" text-anchor="middle" fill="#4e3f86">alay</text>
+</g>
+<g class="r" opacity="0">
+<text x="14" y="52" font-size="11" font-weight="700" fill="#E3591E">Correct</text>
+<text x="14" y="78" font-size="20" font-weight="800" fill="#2a2140">mock</text>
+<text x="14" y="98" font-size="13" fill="#2a2140">sahte, taklit</text>
+<rect x="100" y="104" width="70" height="20" rx="10" fill="#E3591E"/><text x="135" y="118" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">Next</text>
+</g>
+<circle class="tap" cx="132" cy="79" r="14" fill="#F27A36" opacity="0" style="transform-box:fill-box;transform-origin:center"/>
+</g>
+<g transform="translate(26 206)" fill="#fff" opacity=".9"><rect width="30" height="30" rx="9"/><rect x="42" width="30" height="30" rx="9"/><rect x="84" width="30" height="30" rx="9"/><rect x="126" width="30" height="30" rx="9"/></g>
+</g>
+</svg>

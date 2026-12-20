@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Looptions'a hoş geldin</title>
   <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="demos.css">
 </head>
 <body>
   <main class="onb">
@@ -80,7 +81,7 @@
           </div>
           <div id="levelFields">
             <label class="toggle-row quiz-opt">
-              <span><i class="reco">Önerilen</i><b>Video öncesi kelime testi</b><small class="hint block">Kapalı gelir. Açarsan, İngilizce bir video başlamadan önce altyazıdan seçilen kelimeler sorulur. Bu kelimeler ve dil çifti, anlamları için çeviri hizmetimize gönderilir. Sayfa adresi, video adı ve altyazının geri kalanı gönderilmez.</small></span>
+              <span><i class="reco">Önerilen</i><b>Video öncesi kelime testi</b><small class="hint block">Açık gelir, istemezsen kapat. Açıkken, İngilizce bir video başlamadan önce altyazıdan seçilen kelimeler sorulur. Bu kelimeler ve dil çifti, anlamları için çeviri hizmetimize gönderilir. Sayfa adresi, video adı ve altyazının geri kalanı gönderilmez.</small></span>
               <input type="checkbox" class="switch" id="preQuiz" role="switch">
             </label>
             <p class="place-or">ya da kendin seç</p>
@@ -147,11 +148,37 @@
             <li><b>Altyazıyı aç</b><span>Oynatıcının kendi altyazı düğmesinden, bir kez.</span></li>
             <li><b>İki dil birden</b><span>Looptions iki satırı videonun üstüne yerleştirir.</span></li>
           </ol>
-          <p class="try-row">
-            <a class="try-btn" href="https://www.youtube.com/watch?v=_c2e1NcI3Sc" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>Örnek videoda dene
-            </a>
-          </p>
+
+          <div class="app-offer">
+            <div class="app-demo field-peach" aria-hidden="true" translate="no">
+                <div class="ph">
+                  <div class="ph-bar"><b>9:41</b><i></i></div>
+                  <div class="wd">
+                    <div class="wd-head"><i class="wd-mark"></i><b>Loop<span>tions</span></b><em>4 / 10</em></div>
+                    <div class="wd-panel wd-q">
+                      <p class="wd-word">mock</p>
+                      <div class="wd-opts"><span>sis, buğu</span><span class="wd-pick">sahte, taklit</span><span>kamış</span><span>alay</span></div>
+                    </div>
+                    <div class="wd-panel wd-r">
+                      <p class="wd-tag"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></p>
+                      <p class="wd-word">mock</p>
+                      <p class="wd-ans">sahte, taklit</p>
+                      <span class="wd-next">Next</span>
+                    </div>
+                    <i class="wd-tap"></i>
+                  </div>
+                  <div class="ph-icons"><i></i><i></i><i></i><i></i></div>
+                </div>
+              </div>
+            <div class="app-offer-txt">
+              <h3>Telefonunda da çalış</h3>
+              <p>Ana ekran widget’ından tek dokunuşla cevapla</p>
+              <a class="app-get" id="appQr" href="https://github.com/ayanoglunorth/looptions/releases/download/android/looptions.apk" target="_blank" rel="noopener">
+                <span class="app-qr" id="appQrImg" aria-hidden="true"></span>
+                <span class="app-get-txt"><b>Telefonuna indir</b><span>Kamerayı QR koda tut, uygulamayı indir.</span></span>
+              </a>
+            </div>
+          </div>
           <p class="after">Ayarların hepsi eklenti simgesinde ve <a href="options.html">gelişmiş ayarlarda</a>.</p>
         </div>
 
@@ -182,6 +209,7 @@
   <script src="../src/core/cloze-en.js"></script>
   <script src="../src/core/placement.js"></script>
   <script src="../src/core/i18n.js"></script>
+  <script src="../src/core/qr.js"></script>
   <script src="welcome.js"></script>
 </body>
 </html>

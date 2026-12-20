@@ -502,6 +502,7 @@
   const renderAuth = () => {
     const btn = $('authBtn');
     btn.disabled = authBusy;
+    $('authBox').classList.toggle('signed', !!auth?.email && !authBusy);
     $('codeModal').hidden = !(authBusy && authCode);
     if (authBusy) {
       btn.classList.remove('signed');

@@ -6,7 +6,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const STORE_NAME = 'Looptions - Dual Subtitles & Language Learning';
-const STORE_SUMMARY = 'Watch videos with synced dual subtitles. Click words to translate, save with sentences, and practice with spaced repetition.';
+const STORE_SUMMARY = 'Watch with synced dual subtitles. Click words to translate, save them, and practice in Chrome or on an Android widget.';
 const root = path.join(__dirname, '..');
 
 try { execFileSync(process.execPath, [path.join(__dirname, 'check-release.js')], { stdio: 'inherit' }); }
@@ -15,11 +15,11 @@ catch { console.error('Release check failed: fix the items above first.'); proce
 // Summary per language. The Store reads the language list from _locales, so each one gets its own dashboard tab for the long description.
 const SUMMARIES = {
   en: STORE_SUMMARY,
-  tr: 'Videoları senkronize çift altyazıyla izle. Kelimeye tıkla, çevir, cümlesiyle kaydet ve aralıklı tekrarla pratik yap.',
-  es: 'Mira videos con subtítulos dobles sincronizados. Haz clic en una palabra para traducirla, guardarla y practicarla después.',
-  de: 'Videos mit synchronen Doppel-Untertiteln ansehen. Wörter anklicken, übersetzen, mit Satz speichern und gezielt wiederholen.',
-  fr: "Regardez des vidéos avec deux sous-titres synchronisés. Cliquez sur un mot pour le traduire, l'enregistrer et le réviser.",
-  ru: 'Смотрите видео с двойными субтитрами. Нажимайте на слова для перевода, сохраняйте с контекстом и повторяйте по интервалам.',
+  tr: 'Senkronize çift altyazıyla izle. Kelimeye tıkla, çevir, kaydet; Chrome\'da ya da Android widget\'ında tekrarla.',
+  es: 'Mira con subtítulos dobles sincronizados. Traduce y guarda palabras, y practícalas en Chrome o en un widget de Android.',
+  de: 'Mit synchronen Doppel-Untertiteln ansehen. Wörter übersetzen, speichern und in Chrome oder per Android-Widget üben.',
+  fr: 'Regardez avec deux sous-titres synchronisés. Traduisez, enregistrez des mots, révisez dans Chrome ou sur un widget Android.',
+  ru: 'Смотрите с двойными субтитрами. Переводите и сохраняйте слова, повторяйте в Chrome или на виджете Android.',
 };
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
 manifest.name = '__MSG_extName__';

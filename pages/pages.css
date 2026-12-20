@@ -160,16 +160,6 @@ a { color: inherit; }
 .howto li:nth-child(2)::before { background: var(--lilac-soft); color: #5b4a95; }
 .howto b { font-weight: 650; }
 .howto span { color: var(--muted); font-size: 14px; }
-.try-row { margin: 22px 0 0; }
-.try-btn {
-  display: inline-flex; align-items: center; gap: 9px; padding: 11px 22px; border-radius: 999px;
-  background: radial-gradient(circle at 18% 15%, #f7a466, transparent 58%), linear-gradient(150deg, var(--peach-deep), #a9420f);
-  color: #fff; font-weight: 650; font-size: 14.5px; text-decoration: none;
-  box-shadow: 0 12px 24px -14px rgba(196, 80, 26, .65); transition: transform .18s var(--ease);
-}
-.try-btn:hover { transform: translateY(-1px); }
-.try-btn:focus-visible { outline: 2px solid var(--peach-deep); outline-offset: 2px; }
-.try-btn svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .after { margin: 18px 0 0; color: var(--muted); font-size: 14px; }
 
 /* Footer: back pill, step numbers like the reference's day picker, big next button. */
@@ -360,3 +350,12 @@ a { color: inherit; }
 
 /* Sentence questions reserve two lines so a one-line sentence does not make the card shorter. */
 .place-q { min-height: 2.6em; }
+
+/* Last setup step: the Android app, phone demo on the left, QR on the right. */
+.app-offer { display: grid; grid-template-columns: 212px 1fr; gap: 18px; align-items: center; margin: 22px 0 6px; padding: 14px; border-radius: 28px; background: var(--card); border: 1.5px solid var(--line); box-shadow: var(--shadow); }
+.app-offer .app-demo { height: 196px; }
+.app-offer .ph { zoom: .86; }
+.app-offer h3 { margin: 0 0 4px; font-size: 18px; letter-spacing: -.01em; color: var(--ink); }
+.app-offer p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.app-offer .app-get { margin: 0; }
+@media (max-width: 760px) { .app-offer { grid-template-columns: 1fr; } .app-offer .app-demo { height: 210px; } }
