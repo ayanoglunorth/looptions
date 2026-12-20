@@ -24,18 +24,6 @@ Looptions is a Chrome extension that finds the subtitles a video player has alre
   <img src="docs/store/screenshots/08-popup-en.png" alt="The toolbar popup" width="49%">
 </div>
 
-<div align="center">
-  <img src="docs/media/phone-widget.svg" alt="The Looptions widget on an Android home screen: a saved word is asked, one tap answers it" width="520">
-</div>
-
-## On your phone too
-
-The words you save in Chrome follow you to an Android app with a home-screen widget. Sign in with Google (optional) and the notebook syncs; answer the day's words with one tap on the widget, keep a streak, and open the app for a longer round.
-
-- Download the APK: [`looptions.apk`](https://github.com/ayanoglunorth/looptions/releases/download/android/looptions.apk) (Android 8 or newer). The extension's **Advanced settings → Android app** card shows a QR code for the same file.
-- Sign-in and backup are optional. Without them nothing leaves your browser.
-- Source: [`android/`](android/).
-
 ## Why Looptions
 
 - It reads the player, not the site. Looptions picks up `<track>` elements, `.vtt` and `.srt` requests, HLS playlists, and the JW Player, Video.js and Playerjs objects. That covers most streaming sites and players inside iframes. YouTube, Netflix and Prime Video have their own paths.
@@ -57,6 +45,23 @@ The words you save in Chrome follow you to an Android app with a home-screen wid
 - In-player menu. Click the small logo in a corner of the video to change style, font, size and timing without leaving the video. The corner is configurable and the logo can be turned off.
 - Per-site settings. Turn the extension, or only the word quiz, off on any site. The settings page lists the sites where Looptions has run, with their logos.
 - Missing subtitle notice. If the language you chose has no subtitles, a short notice says so. On YouTube the platform's own automatic translation is used.
+
+## On your phone too
+
+<table>
+<tr>
+<td width="46%" valign="middle"><img src="docs/media/phone-widget.svg" alt="The Looptions widget on an Android home screen: a saved word is asked, one tap answers it" width="100%"></td>
+<td valign="middle">
+
+Words you save in Chrome can follow you to a small Android app with a home-screen widget. The widget asks a saved word and you answer with one tap; the app keeps a daily streak.
+
+- Sign in with Google (optional) and the notebook syncs both ways.
+- Download: [`looptions.apk`](https://github.com/ayanoglunorth/looptions/releases/download/android/looptions.apk), Android 8 or newer. It is not on Google Play. The extension's **Advanced settings → Android app** card shows a QR code for the same file.
+- Without signing in, nothing leaves your browser. Source: [`android/`](android/).
+
+</td>
+</tr>
+</table>
 
 ## Shortcuts
 
