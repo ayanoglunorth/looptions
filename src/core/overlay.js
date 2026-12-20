@@ -13,10 +13,13 @@
       width: max-content; max-width: min(40em, 90%);
       display: grid; justify-items: center; gap: var(--gap, .16em);
       padding: var(--pad, .16em .6em .22em); border-radius: var(--rad, .35em); background: var(--bg, rgba(10, 10, 12, .76));
-      font: var(--fw, 600) 1em/1.3 var(--ff, ${FONT}); font-synthesis: none; letter-spacing: 0;
+      font: var(--fw, 600) 1em/1.3 var(--ff, ${FONT}); font-synthesis: none; letter-spacing: 0; text-transform: none; /* a page rule on * must not capitalise the captions */
       text-align: center; color: var(--c1, #fff); -webkit-font-smoothing: antialiased;
     }
     .stack:not(:has(.line:not(:empty))) { display: none; }
+    /* Players that lift their own captions above the control bar (Prime Video): ours rise with the controls. */
+    .stack[data-raise] { transition: bottom 180ms cubic-bezier(.2,.7,.2,1); }
+    .stack[data-raised="1"] { bottom: max(var(--bottom, 6%), 17%); }
     .line { display: block; padding: var(--lpad, 0); border-radius: var(--rad, 0); background: var(--lbg, transparent);
       text-shadow: var(--shadow, none); -webkit-text-stroke: var(--stroke, 0) var(--edge, #000); paint-order: stroke fill;
       white-space: pre-line; overflow-wrap: anywhere; transition: opacity 140ms cubic-bezier(.2,.7,.2,1); }
@@ -380,7 +383,9 @@
       };
       const top = (label, skip, back) => {
         const t = el('div', 'qtop'), r = el('div', 'qtopr');
-        t.append(el('span', 'qkick', label), r);
+        const kick = el('span', 'qkick', label);
+        kick.lang = DS.uiLang(cfg?.prefs); // CSS uppercase needs the language: Turkish "i" becomes "İ", not "I"
+        t.append(kick, r);
         if (back) r.append(button('qskip', T('Geri'), back));
         if (skip) r.append(button('qskip', T('Geç'), close));
         return t;
@@ -513,6 +518,11 @@
       const v = cfg.video;
       const vis = introSeen && DS.logoVisible({ paused: v.paused, idleMs: performance.now() - lastMove, menuOpen: menu.isOpen() }) ? '1' : '0';
       if (logo.dataset.vis !== vis) logo.dataset.vis = vis;
+      if (cfg.raise) { // the player's controls are up exactly when the logo rule says so (pointer moved, paused, menu open)
+        stack.dataset.raise = '';
+        const up = DS.logoVisible({ paused: v.paused, idleMs: performance.now() - lastMove, menuOpen: menu.isOpen() }) ? '1' : '0';
+        if (stack.dataset.raised !== up) stack.dataset.raised = up;
+      } else if ('raise' in stack.dataset) { delete stack.dataset.raise; delete stack.dataset.raised; }
       const r = v.getBoundingClientRect();
       // Whole pixels: a fractional host offset blurs the logo's rounded edges.
       for (const [k, v] of [['left', Math.round(r.left)], ['top', Math.round(r.top)], ['width', Math.round(r.width)], ['height', Math.round(r.height)],

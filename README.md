@@ -26,7 +26,7 @@ Looptions is a Chrome extension that finds the subtitles a video player has alre
 
 ## Why Looptions
 
-- It reads the player, not the site. Looptions picks up `<track>` elements, `.vtt` and `.srt` requests, HLS playlists, and the JW Player, Video.js and Playerjs objects. That covers most streaming sites and players inside iframes. YouTube and Netflix have their own paths.
+- It reads the player, not the site. Looptions picks up `<track>` elements, `.vtt` and `.srt` requests, HLS playlists, and the JW Player, Video.js and Playerjs objects. That covers most streaming sites and players inside iframes. YouTube, Netflix and Prime Video have their own paths.
 - Both lines change together. Two subtitle files split sentences in different places, so the lines change at different moments and your eyes keep jumping. Looptions ties the second line to the timing of the first.
 - It teaches the words before the video starts. You pick your level (A1-C2) during setup or find it with a 20-word test. When an English video opens, Looptions asks about 10 words from that video that sit above your level, then lists the Turkish meanings of the ones you missed. The word list comes from the CEFR-J profile and difficulty is ranked by OpenSubtitles frequency.
 - What you watch becomes study material. Every saved word keeps the sentence it appeared in, comes back after 1, 3, 7 and 21 days, and exports to CSV, Anki or a printable PDF sheet. Practice is graded by the program: multiple choice in both directions (word to meaning, meaning to word) and fill-in-the-blank from the sentence you saved.
@@ -70,6 +70,7 @@ Looptions does not download or store subtitles. It catches what the page already
 | JW Player, Video.js and Playerjs objects | `src/inject/main-world.js` |
 | YouTube (the player's own timedtext request and `tlang` translation) | `src/inject/main-world.js` |
 | Netflix (`timedtexttracks` in the manifest, WebVTT/IMSC) | `src/inject/main-world.js` |
+| Prime Video (`subtitleUrls` in `GetVodPlaybackResources`, TTML) | `src/inject/main-world.js` |
 
 Supported formats are SRT, WebVTT, TTML/IMSC/DFXP and YouTube json3. Turkish SRT files are tried as UTF-8 first, then windows-1254. When a file does not declare its language, it is guessed from the most frequent words in the text. Words are split with `Intl.Segmenter` as they are drawn; the subtitle file itself is not changed.
 
@@ -102,7 +103,7 @@ Data is not sold and is not used for anything beyond translation. There is no re
 - Nothing can be drawn over a `<video>` element that itself goes fullscreen. Players that fullscreen a wrapper work fine.
 - On live HLS streams only the segments listed at that moment are read.
 - YouTube: the `tlang` translation is temporarily blocked with HTTP 429 after many requests, and the extension retries after 15 s, 1 min and 3 min. If captions do not turn on automatically, turn them on once by hand. Automatic captions (ASR) may appear in pieces.
-- Netflix support depends on Netflix's internals and may break when they change.
+- Netflix and Prime Video support depends on their internals and may break when they change.
 - If Playerjs is defined as `function Playerjs()`, its subtitle list cannot be read; the subtitles are still caught from the network once they load.
 - Anti-devtools scripts may notice the `fetch` / `JSON.parse` patches.
 
@@ -137,7 +138,8 @@ Code is in [`worker/src/index.js`](worker/src/index.js) and tables in [`worker/s
 1. Create a Cloudflare account and an Azure Translator resource (F0 tier), and note the key and region.
 2. Run `npx wrangler login`, `npx wrangler d1 create looptions --location weur` (put the printed `database_id` in `wrangler.toml`), `npx wrangler d1 execute looptions --remote --file=schema.sql`, `npx wrangler secret put MS_TRANSLATOR_KEY`, `npx wrangler secret put MS_TRANSLATOR_REGION` and `npx wrangler deploy`.
 3. Set `LOOKUP_URL` in `src/background.js` to the workers.dev address from the deploy output.
-4. `node scripts/check-release.js` should print "release check passed".
+4. Optional Google sign-in and backup: in Google Cloud Console create an OAuth client of type "Web application" with the redirect URI `<workers.dev address>/auth/callback`, then run `npx wrangler secret put GOOGLE_CLIENT_ID` and `npx wrangler secret put GOOGLE_CLIENT_SECRET`, re-run the `d1 execute ... --file=schema.sql` command (it only adds the missing tables) and `npx wrangler deploy`. Secrets live only in Cloudflare (encrypted, read as `env.*`); never put them in `wrangler.toml`, in code, or in the extension. For `wrangler dev`, keep them in `worker/.dev.vars` (git-ignored).
+5. `node scripts/check-release.js` should print "release check passed".
 
 The server returns 429 at 1.8 million characters per month (Microsoft's F0 limit is 2 million) and at 100 thousand characters per day. Requests whose Origin is not `chrome-extension://` get 403.
 

@@ -44,51 +44,137 @@
     return { movieId: holder.movieId, tracks };
   };
 
+  // Prime Video: the player asks this API for its playback resources; the answer lists every subtitle file (TTML).
+  const PRIME_API = /Get(?:Vod)?PlaybackResources/i;
+  const looksLikeTTML = text => /^﻿?\s*(<\?xml[^>]*>\s*)?<(\w+:)?tt[\s>]/.test(text);
+  const extractPrimeTracks = obj => {
+    const find = (o, depth) => {
+      if (!o || typeof o !== 'object' || depth > 5) return null;
+      if (Array.isArray(o.subtitleUrls)) return o.subtitleUrls;
+      for (const v of Object.values(o)) { const r = find(v, depth + 1); if (r) return r; }
+      return null;
+    };
+    const list = find(obj, 0);
+    if (!list) return null;
+    const tracks = [];
+    list.forEach((t, i) => {
+      if (!t || typeof t.url !== 'string' || !/^https?:/i.test(t.url)) return;
+      const code = String(t.languageCode || '').toLowerCase();
+      const name = String(t.displayName || code);
+      tracks.push({
+        id: 'pv:' + [code, t.subtype, t.index ?? i].filter(x => x !== undefined && x !== '').join(':'), url: t.url,
+        lang: code.split(/[-_]/)[0], label: /forced/i.test(t.subtype) && !/forced/i.test(name) ? name + ' [Forced]' : name, source: 'primevideo',
+      });
+    });
+    // Caption (CC/SDH) files are usually written in capitals and carry sound labels; plain subtitles come first so they are the ones picked, forced ones last.
+    const rank = t => /forced/i.test(t.label) ? 2 : /\b(cc|sdh)\b/i.test(t.label + t.id) ? 1 : 0;
+    tracks.sort((a, b) => rank(a) - rank(b));
+    // A new title has other files; the key (first file's folder) tells titles apart while the signed query part changes on every response.
+    let key = '';
+    try { const u = new URL(tracks[0]?.url); key = u.hostname + u.pathname.replace(/[^/]*$/, ''); } catch {}
+    return tracks.length ? { key, tracks } : null;
+  };
+
+  const isAutoDub = c => !!c?.baseUrl && /[?&]variant=timing-optimized(?:&|$)/.test(c.baseUrl);
+
   // The intercepted URL carries YouTube's proof-of-origin token; every other track is derived from it.
   const buildYouTubeTracks = (intercepted, captionTracks, wantLangs) => {
-    const make = (code, kind, tlang) => {
+    const make = (c, tlang) => {
       const u = new URL(intercepted);
-      u.searchParams.set('lang', code);
+      const base = c.baseUrl ? new URL(c.baseUrl, intercepted).searchParams : null;
+      u.searchParams.set('lang', base?.get('lang') || c.languageCode);
+      const kind = base ? base.get('kind') : c.kind;
       if (kind) u.searchParams.set('kind', kind); else u.searchParams.delete('kind');
+      for (const k of ['variant', 'name']) {
+        const v = base?.get(k);
+        if (v) u.searchParams.set(k, v); else u.searchParams.delete(k);
+      }
+      u.searchParams.delete('vss_id');
       if (tlang) u.searchParams.set('tlang', tlang); else u.searchParams.delete('tlang');
       u.searchParams.set('fmt', 'json3');
       return u.href;
     };
+    const trackId = c => {
+      const tName = c.baseUrl ? new URL(c.baseUrl, intercepted).searchParams.get('name') : null;
+      return 'yt:' + c.languageCode + (c.kind ? ':' + c.kind : '') + (isAutoDub(c) ? ':timing-optimized' : '') + (tName ? ':n:' + tName : '');
+    };
     const name = n => n?.simpleText || (n?.runs || []).map(r => r.text).join('') || '';
     const out = captionTracks.map(c => ({
-      id: 'yt:' + c.languageCode + (c.kind ? ':' + c.kind : ''),
-      url: make(c.languageCode, c.kind), lang: c.languageCode.split('-')[0], label: name(c.name),
+      id: trackId(c),
+      url: make(c), lang: c.languageCode.split('-')[0], label: name(c.name),
       source: 'youtube', fetchIn: 'page',
     }));
-    const src = captionTracks.find(c => !c.kind) || captionTracks[0];
-    for (const lang of wantLangs) {
-      if (!src || !lang || out.some(t => t.lang === lang)) continue;
-      out.push({ id: 'yt:tl:' + lang, url: make(src.languageCode, src.kind, lang), lang, label: 'YouTube çevirisi', source: 'youtube', fetchIn: 'page' });
+    const canTranslate = c => c.isTranslatable !== false;
+    const src = captionTracks.find(c => !c.kind && canTranslate(c) && c.languageCode.split('-')[0] === wantLangs?.[0])
+      || captionTracks.find(c => !c.kind && canTranslate(c))
+      || captionTracks.find(c => !isAutoDub(c) && canTranslate(c))
+      || captionTracks.find(canTranslate)
+      || captionTracks[0];
+    for (const lang of wantLangs || []) {
+      if (!src || !lang || out.some(t => t.lang === lang && !t.id.includes(':timing-optimized'))) continue;
+      out.push({ id: 'yt:tl:' + lang, url: make(src, lang), lang, label: 'YouTube çevirisi', source: 'youtube', fetchIn: 'page' });
     }
     return out;
   };
 
+  const YT_PREFS = ['yt-player-caption-persistence', 'yt-player-caption-sticky-language'];
+  const MARK = 'looptions-yt-saved';
+  const TAB = Math.random().toString(36).slice(2); // owner tag: only the tab that wrote the mark clears it
+  const readMark = () => { try { const m = JSON.parse(localStorage.getItem(MARK)); return Date.now() - m.t < 15000 ? m : null; } catch { return null; } };
+  const readPref = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const writePref = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch {} };
+
   // Only prime YouTube captions while the extension is enabled, and track whether we turned them on so we can turn them back off.
   const primeYouTube = (pl, state) => {
-    if (!state.enabled || state.url || !pl) return false;
+    if (!state.enabled || state.url || !pl || pl.classList?.contains?.('ad-showing')) return false;
     const list = pl.getPlayerResponse?.()?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
     if (!list.length) return false;
-    const alreadyOn = !!pl.getOption?.('captions', 'track')?.languageCode;
-    if (!alreadyOn) state.forced = true;
+    const langs = state.langs || [];
+    // Spoken in the viewer's own language: Looptions stays off for it, so YouTube's captions must not be touched at all.
+    if (list.some(c => c.kind === 'asr' && !isAutoDub(c) && c.languageCode.split('-')[0] === langs[1])) return false;
+    const pick = list.find(c => !isAutoDub(c) && langs.includes(c.languageCode.split('-')[0]))
+      || list.find(c => !isAutoDub(c))
+      || list[0];
+    // The player reports a preselected track even while captions are off, so in a browser the saved preference decides.
+    // A second tab priming at the same moment would read our temporary "on" as the viewer's choice: it takes the values we saved instead.
+    const mark = readMark();
+    const saved = mark?.saved || YT_PREFS.map(k => [k, readPref(k)]);
+    const alreadyOn = typeof localStorage === 'undefined' ? !!pl.getOption?.('captions', 'track')?.languageCode
+      : /"data":\s*"true"/.test(saved[0][1] || '');
+    // Captions already on: YouTube fetches them itself, so wait for its token. Only on the last try do we set our own track (and put theirs back).
+    if (alreadyOn && !state.late) return false;
+    state.prev = alreadyOn ? pl.getOption?.('captions', 'track')?.languageCode || null : null;
+    state.forced = true; state.touched = false; state.saved = saved;
+    if (!mark) writePref(MARK, JSON.stringify({ t: Date.now(), saved, o: TAB }));
     pl.loadModule?.('captions');
-    pl.setOption?.('captions', 'track', { languageCode: list[0].languageCode });
+    pl.setOption?.('captions', 'track', { languageCode: pick.languageCode });
     return true;
   };
 
   const restoreYouTube = (pl, state) => {
     if (!state.forced) return false;
     state.forced = false;
-    pl?.setOption?.('captions', 'track', {});
+    const { touched, prev } = state;
+    state.touched = false; state.prev = null;
+    // The viewer used the CC button or the 'c' key meanwhile: what they chose stands.
+    if (!touched) {
+      pl?.setOption?.('captions', 'track', prev ? { languageCode: prev } : {});
+      // setOption makes YouTube remember "captions on" for every later video, even with Looptions off: put the old values back.
+      (state.saved || []).forEach(([k, v]) => writePref(k, v));
+    }
+    state.saved = null;
+    const mark = readMark();
+    if (!mark || mark.o === TAB) writePref(MARK, null); // another tab's mark stays until its owner restores
     return true;
   };
 
+  const ytKey = (u, base = 'https://www.youtube.com') => {
+    const p = new URL(u, base).searchParams;
+    return ['v', 'lang', 'kind', 'variant', 'name', 'tlang', 'fmt'].map(k => p.get(k) || '').join('|');
+  };
+
   if (typeof window === 'undefined') {
-    module.exports = { looksLikeSubtitle, parsePlayerjsSubtitle, extractNetflixTracks, buildYouTubeTracks, primeYouTube, restoreYouTube };
+    module.exports = { looksLikeSubtitle, looksLikeTTML, extractPrimeTracks, parsePlayerjsSubtitle, extractNetflixTracks, buildYouTubeTracks, primeYouTube, restoreYouTube, ytKey };
     return;
   }
   if (window.__looptionsMain) return;
@@ -111,18 +197,52 @@
   const reset = () => { sentUrls.clear(); queue.length = 0; emit({ kind: 'reset' }); };
 
   const isYT = /(^|\.)youtube\.com$/.test(location.hostname);
+  const isPrime = /(^|\.)(primevideo\.com|amazon\.[a-z.]+)$/.test(location.hostname);
+  const prime = { key: '', urls: new Set() };
+  const primeHandle = obj => {
+    const r = extractPrimeTracks(obj);
+    if (!r) return;
+    if (r.key !== prime.key) { prime.key = r.key; prime.urls.clear(); reset(); } // another title
+    r.tracks.forEach(t => prime.urls.add(t.url));
+    emitTracks(r.tracks);
+  };
   const yt = { url: null, langs: [], enabled: false, forced: false, timer: 0 };
-  const ytRestore = () => { try { restoreYouTube(document.getElementById('movie_player'), yt); } catch {} };
-  const ytSchedule = () => {
-    if (!isYT || !yt.enabled || yt.url) return;
+  const ytVeil = on => { const el = document.getElementById('looptions-yt-veil'); if (!on) return el?.remove(); if (el) return; const s = document.createElement('style'); s.id = 'looptions-yt-veil'; s.textContent = '.ytp-caption-window-container{visibility:hidden!important}'; (document.head || document.documentElement).appendChild(s); }; // the moment we hold YouTube's captions on, nothing of theirs may show
+  const ytRestore = () => { try { restoreYouTube(document.getElementById('movie_player'), yt); } catch {} clearTimeout(yt.guard); ytVeil(false); };
+  const ytTouch = e => {
+    if (!yt.forced || !e.isTrusted) return;
+    const t = e.target;
+    if (e.type === 'keydown' ? e.key === 'c' && !t?.closest?.('input,textarea,[contenteditable]') : t?.closest?.('.ytp-subtitles-button,.ytp-menuitem')) yt.touched = true;
+  };
+  document.addEventListener('keydown', ytTouch, true);
+  document.addEventListener('click', ytTouch, true);
+  addEventListener('pagehide', ytRestore); // closing the tab must not leave YouTube's captions preference switched on
+  const pageVideoId = () => new URLSearchParams(location.search).get('v') || location.pathname.match(/^\/(?:shorts|embed|live)\/([^/?#]+)/)?.[1] || '';
+  const activeVideoId = () => document.getElementById('movie_player')?.getPlayerResponse?.()?.videoDetails?.videoId || pageVideoId();
+  const hasCurrentYtUrl = () => {
+    if (!yt.url) return false;
+    const v = new URL(yt.url, location.href).searchParams.get('v'), cur = activeVideoId();
+    return !!v && (!cur || v === cur);
+  };
+  const ytSchedule = (tries = 4, adTries = 25) => {
+    if (!isYT || !yt.enabled || tries <= 0 || adTries <= 0) return;
     clearTimeout(yt.timer);
     yt.timer = setTimeout(() => {
       yt.timer = 0;
-      try { primeYouTube(document.getElementById('movie_player'), yt); } catch {}
+      if (!yt.enabled) return;
+      const pl = document.getElementById('movie_player');
+      if (pl?.classList?.contains?.('ad-showing')) return ytSchedule(tries, adTries - 1);
+      if (yt.url && !hasCurrentYtUrl()) yt.url = null;
+      if (yt.url) { if (!sentUrls.size) ytEmit(); return; }
+      yt.late = tries <= 1;
+      // No token within 10 s means YouTube is not fetching captions: do not leave them forced on for good.
+      try { if (primeYouTube(pl, yt) && yt.forced) { ytVeil(true); clearTimeout(yt.guard); yt.guard = setTimeout(ytRestore, 10000); } } catch {}
+      const pr = pl?.getPlayerResponse?.();
+      const hasTracks = !!pr?.captions?.playerCaptionsTracklistRenderer?.captionTracks?.length;
+      if (!yt.url && (pl ? (!pr?.videoDetails?.videoId || hasTracks) : !!pageVideoId())) ytSchedule(tries - 1, adTries);
     }, 1500);
   };
-  const ytBodies = new Map(); // "v|lang|kind|tlang" -> Promise<text> of responses YouTube itself fetched
-  const ytKey = u => { const p = new URL(u, location.href).searchParams; return ['v', 'lang', 'kind', 'tlang'].map(k => p.get(k) || '').join('|'); };
+  const ytBodies = new Map(); // "v|lang|kind|variant|name|tlang|fmt" -> Promise<text> of responses YouTube itself fetched
   document.addEventListener('looptions:to-page', e => {
     let m; try { m = JSON.parse(e.detail); } catch { return; }
     if (m.kind === 'hello') queue.forEach(q => document.dispatchEvent(new CustomEvent('looptions:to-ext', { detail: JSON.stringify(q) })));
@@ -131,13 +251,16 @@
       const wasEnabled = yt.enabled;
       yt.enabled = !!m.enabled;
       if (!yt.enabled) { clearTimeout(yt.timer); yt.timer = 0; ytRestore(); }
-      else if (yt.url) ytEmit();
-      else if (!wasEnabled) ytSchedule();
+      else {
+        if (yt.url && !hasCurrentYtUrl()) yt.url = null;
+        if (yt.url) ytEmit();
+        else if (!wasEnabled) ytSchedule();
+      }
     }
     if (m.kind === 'fetch') {
       // Reuse a body YouTube's player already downloaded: every extra timedtext request counts toward its rate limit.
       const cached = /\/api\/timedtext/.test(m.url) && ytBodies.get(ytKey(m.url));
-      (cached || origFetch(m.url, { credentials: 'include' }).then(r => r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
+      (cached || origFetch(m.url, { credentials: 'include' }).then(r => r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))).then(t => t?.trim() ? t : Promise.reject(new Error('empty'))))
         .then(text => emit({ kind: 'fetched', id: m.id, text }), err => emit({ kind: 'fetched', id: m.id, error: String(err) }));
     }
   });
@@ -153,18 +276,27 @@
   const inspect = (url, type, size, getText) => {
     if (!url) return;
     if (/\/api\/timedtext/.test(url) && /youtube\.com$/.test(location.hostname)) {
-      const body = getText().then(t => t || Promise.reject(new Error('empty')));
+      const body = getText().then(t => t?.trim() ? t : Promise.reject(new Error('empty')));
       body.catch(() => ytBodies.delete(ytKey(url)));
       if (ytBodies.size > 30) ytBodies.clear();
       ytBodies.set(ytKey(url), body);
-      if (!/[?&]tlang=/.test(url)) { yt.url = url; ytEmit(); body.finally(ytRestore); }
+      const reqV = new URL(url, location.href).searchParams.get('v'), curV = activeVideoId();
+      if (reqV && (!curV || reqV === curV) && (!/[?&]tlang=/.test(url) || !yt.url)) {
+        yt.url = url;
+        if (document.getElementById('movie_player')?.classList?.contains?.('ad-showing')) ytSchedule();
+        else ytEmit();
+        body.then(ytRestore, ytRestore); // the token is ours now; YouTube's own captions go back to how the viewer had them
+      }
       return;
     }
-    if (!SUB_URL.test(url) && !/vtt|subrip|ttml/i.test(type)) return;
-    if (type && !SUB_TYPE.test(type)) return;
+    if (isPrime && PRIME_API.test(url)) { getText().then(t => primeHandle(JSON.parse(t)), () => {}).catch(() => {}); return; }
+    // Prime's own TTML downloads: any XML subtitle file counts there, even without "sub" in the URL or a TTML content type.
+    const primeXml = isPrime && !prime.urls.has(url) && (/\.(dfxp|ttml|xml)(?:[?#]|$)/i.test(url) || /ttml|dfxp|\bxml\b/i.test(type));
+    if (!primeXml && !SUB_URL.test(url) && !/vtt|subrip|ttml/i.test(type)) return;
+    if (!primeXml && type && !SUB_TYPE.test(type)) return;
     if (size > 3e6) return;
     getText().then(text => {
-      if (!looksLikeSubtitle(text) || sentUrls.has(url)) return;
+      if (!(looksLikeSubtitle(text) || (primeXml && looksLikeTTML(text))) || sentUrls.has(url)) return;
       // A body already decoded with the wrong charset (XHR text) is useless; background refetches the bytes.
       if (text.includes('�')) emitTracks([{ url, source: 'network' }]);
       else { sentUrls.add(url); emit({ kind: 'subtitle', url, text }); }
@@ -187,6 +319,7 @@
   const origSend = XMLHttpRequest.prototype.send;
   XMLHttpRequest.prototype.send = disguise(function (...args) {
     this.addEventListener('load', () => {
+      if (isPrime && PRIME_API.test(this.responseURL)) { try { primeHandle(this.responseType === 'json' ? this.response : JSON.parse(this.responseText)); } catch {} return; }
       if (this.responseType && this.responseType !== 'text') return;
       inspect(this.responseURL, this.getResponseHeader('content-type') || '', 0, () => this.status < 400 ? Promise.resolve(this.responseText) : Promise.reject(new Error('HTTP ' + this.status)));
     });
@@ -240,9 +373,14 @@
   // ---- YouTube ----
 
   function ytEmit() {
-    const pr = document.getElementById('movie_player')?.getPlayerResponse?.();
+    const pl = document.getElementById('movie_player');
+    if (pl?.classList?.contains?.('ad-showing')) return;
+    const pr = pl?.getPlayerResponse?.();
     const list = pr?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
-    if (yt.url && list.length) emitTracks(buildYouTubeTracks(yt.url, list, yt.langs));
+    const v = yt.url && new URL(yt.url, location.href).searchParams.get('v');
+    if (v && (!pr?.videoDetails?.videoId || v === pr.videoDetails.videoId) && list.length) {
+      emitTracks(buildYouTubeTracks(yt.url, list, yt.langs));
+    }
   }
   if (isYT) {
     document.addEventListener('yt-navigate-start', () => { clearTimeout(yt.timer); yt.timer = 0; ytRestore(); yt.url = null; reset(); });

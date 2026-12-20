@@ -68,6 +68,13 @@ test('pickQuizWords returns fewer than n when the video has fewer candidates', (
   assert.ok(got.length >= 3 && got.length < 20);
 });
 
+test('pickQuizWords at C2 still offers unseen C2 words instead of an empty list', () => {
+  const c2 = DS.WORDS_EN.C2.split(' ').filter(w => DS.headword(w)?.word === w && DS.headword(w)?.rank === 5).slice(0, 4);
+  const b1 = DS.WORDS_EN.B1.split(' ').filter(w => DS.headword(w)?.word === w && DS.headword(w)?.rank === 2).slice(0, 4);
+  const got = DS.pickQuizWords([[...c2, ...b1].join(' ')], 5, { [c2[0]]: 'k' }, 10);
+  assert.deepStrictEqual(got.map(w => w.word).sort(), c2.slice(1).sort());
+});
+
 test('limitedFetcher: at most `limit` in flight, one fetch per key, urgent first, failures retried', async () => {
   let live = 0, peak = 0;
   const started = [];

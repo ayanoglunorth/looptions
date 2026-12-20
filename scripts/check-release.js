@@ -7,6 +7,7 @@ const problems = [];
 for (const f of walk(root).filter(f => /\.(js|html|json)$/.test(f))) {
   const t = fs.readFileSync(f, 'utf8');
   const rel = path.relative(root, f);
+  if (f.endsWith('.js') && !rel.startsWith('worker')) { try { new (require('vm').Script)(t, { filename: rel }); } catch (e) { problems.push(`${rel}: syntax error (${e.message})`); } } // a file that fails to parse silently never loads in the browser
   if (t.includes('WORKER_SUBDOMAIN')) problems.push(`${rel}: translation server URL is still a placeholder`);
   if (t.includes('EXTENSION_ID')) problems.push(`${rel}: Chrome Web Store address (QR code on the PDF sheet) is still a placeholder`);
   if (t.includes('translate.googleapis.com')) problems.push(`${rel}: unofficial Google translate endpoint is still in the code`);

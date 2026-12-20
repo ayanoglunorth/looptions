@@ -125,6 +125,7 @@ test('spokenNative: only the YouTube auto-generated track tells the spoken langu
   assert.strictEqual(DS.spokenNative([{ id: 'yt:en:asr', lang: 'en' }, { id: 'yt:tr', lang: 'tr' }], prefs), false);
   assert.strictEqual(DS.spokenNative([{ id: 'yt:tr', lang: 'tr' }], prefs), false);
   assert.strictEqual(DS.spokenNative([{ id: 'yt:tl:tr', lang: 'tr' }], prefs), false);
+  assert.strictEqual(DS.spokenNative([{ id: 'yt:en:asr', lang: 'en' }, { id: 'yt:tr:asr:timing-optimized', lang: 'tr' }], prefs), false);
   assert.strictEqual(DS.spokenNative([], prefs), false);
 });
 
@@ -220,4 +221,15 @@ test('stepValue: arrows walk the list and stop at its ends', () => {
   assert.strictEqual(DS.stepValue('seekSecs', 7.5, -1), 5); // old free-typed value
   assert.strictEqual(DS.stepValue('speedStep', 0.25, 1), 0.5);
   assert.strictEqual(DS.stepValue('speedStep', 0.05, -1), 0.05);
+});
+
+test('stageHost: watch pages yes, Amazon shop pages no', () => {
+  assert.ok(DS.stageHost('youtube.com') && DS.stageHost('primevideo.com') && DS.stageHost('netflix.com'));
+  assert.ok(DS.stageHost('amazon.com', '/gp/video/detail/B0X') && DS.stageHost('amazon.de', '/video/detail/abc'));
+  assert.ok(!DS.stageHost('amazon.com', '/dp/B0X') && !DS.stageHost('example.com', '/video/x'));
+});
+
+test('isPrimeHost', () => {
+  assert.ok(DS.isPrimeHost('primevideo.com') && DS.isPrimeHost('amazon.co.uk') && DS.isPrimeHost('www.amazon.com'));
+  assert.ok(!DS.isPrimeHost('notamazon.com') && !DS.isPrimeHost('youtube.com'));
 });

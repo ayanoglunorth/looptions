@@ -74,15 +74,16 @@
 
   const seg = new Intl.Segmenter('en', { granularity: 'word' });
 
-  // Words in `texts` above `levelRank` that `vocab` (word -> 'k' | 'l') has not seen, ranked: next two levels first, then by
-  // how often the video says them, then easier first.
+  // Words in `texts` above `levelRank` (or at C2 when already at C2) that `vocab` (word -> 'k' | 'l') has not seen,
+  // ranked: next two levels first, then by how often the video says them, then easier first.
   DS.pickQuizWords = (texts, levelRank, vocab, n = 20) => {
+    const minRank = Math.min(levelRank + 1, DS.LEVELS.length - 1);
     const found = new Map();
     for (const t of texts) {
       for (const s of seg.segment(t)) {
         if (!s.isWordLike) continue;
         const h = DS.headword(s.segment);
-        if (!h || h.rank <= levelRank || vocab[h.word]) continue;
+        if (!h || h.rank < minRank || vocab[h.word]) continue;
         const e = found.get(h.word) || { word: h.word, rank: h.rank, count: 0 };
         e.count++;
         found.set(h.word, e);

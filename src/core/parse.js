@@ -116,11 +116,11 @@
       return m ? +m[1] * 3600 + +m[2] * 60 + +m[3] : NaN;
     };
     const cues = [];
-    for (const [, attrs, body] of s.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/g)) {
+    for (const [, attrs, body] of s.matchAll(/<(?:\w+:)?p\b([^>]*)>([\s\S]*?)<\/(?:\w+:)?p>/g)) { // Prime Video writes <tt:p> with a prefix
       const attr = n => attrs.match(new RegExp(`\\b${n}="([^"]+)"`))?.[1];
       const start = time(attr('begin'));
       const end = attr('end') ? time(attr('end')) : start + time(attr('dur'));
-      const text = DS.cleanText(decodeEntities(body.replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '')));
+      const text = DS.cleanText(decodeEntities(body.replace(/<(?:\w+:)?br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '')));
       if (text && !isNaN(start) && !isNaN(end)) cues.push({ start, end, text });
     }
     return cues.sort((x, y) => x.start - y.start);
@@ -129,7 +129,7 @@
   DS.parseAny = text => {
     const s = text.trimStart();
     if (s[0] === '{') return parseJson3(s);
-    if (/<tt[\s>]/.test(s.slice(0, 2000))) return parseTTML(s);
+    if (/<(?:\w+:)?tt[\s>]/.test(s.slice(0, 2000))) return parseTTML(s);
     return DS.parseSubtitle(s);
   };
 

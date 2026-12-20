@@ -1,5 +1,5 @@
 // Practice for the saved words: Leitner boxes with due dates, and question building. Pure; runs in Node too.
-// A saved word is {word, translation, from, to, context, at, box?, due?}. No box = box 1, no due = due now.
+// A saved word is {word, translation, from, to, context, at, box?, due?, rv?}; rv = when it was last reviewed (sync keeps the newer review). No box = box 1, no due = due now.
 (() => {
   const DS = (globalThis.DS ||= {});
   const DAY = 864e5;
@@ -13,7 +13,7 @@
   // Right: one box up (max 4), next review after that box's wait. Wrong: back to box 1, tomorrow.
   DS.gradeWord = (w, correct, now) => {
     const box = correct ? Math.min(4, (w.box || 1) + 1) : 1;
-    return { ...w, box, due: now + (correct ? DS.REVIEW_DAYS[box - 1] : DS.REVIEW_DAYS[0]) * DAY };
+    return { ...w, box, rv: now, due: now + (correct ? DS.REVIEW_DAYS[box - 1] : DS.REVIEW_DAYS[0]) * DAY };
   };
 
   const shuffle = (a, rnd) => {

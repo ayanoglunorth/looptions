@@ -17,8 +17,8 @@
 
 <section id="en" lang="en">
 <h1>Looptions Privacy Policy</h1>
-<p>Last updated: 19 November 2026</p>
-<p>Looptions is a Chrome extension that shows video subtitles in two languages at once. It has no accounts, ads, analytics or usage tracking. This policy explains what data the extension handles, who receives it, and what your rights are.</p>
+<p>Last updated: 1 December 2026</p>
+<p>Looptions is a Chrome extension that shows video subtitles in two languages at once. No account is required, and it has no ads, analytics or usage tracking. If you choose to sign in with Google to back up your word notebook and settings across browsers, that cloud sync is strictly optional. This policy explains what data the extension handles, who receives it, and what your rights are.</p>
 
 <h2>1. Data controller</h2>
 <p>The data controller is the developer of Looptions. Contact: <a href="mailto:nadasmobile@proton.me">nadasmobile@proton.me</a></p>
@@ -32,6 +32,7 @@
 <tr><td>Subtitle files the player loads, page and video addresses</td><td>In memory only, discarded when the page closes</td><td>No</td></tr>
 <tr><td>Keyboard shortcuts: a pressed key is only checked against your shortcut list</td><td>In memory only; key presses are not recorded</td><td>No</td></tr>
 <tr><td>A word to be translated and its language pair</td><td>Translation server; the cache keeps a (word, language pair, translation) triple</td><td>Yes: to our translation function on Cloudflare, which calls Microsoft Translator</td></tr>
+<tr><td>Optional Google sign-in: Google account ID, email address, saved words, quiz answers and preferences</td><td>Cloudflare D1 database (European region), only if you sign in to back up your data</td><td>Yes, only when you opt in to sign in</td></tr>
 </table>
 
 <h2>3. What is sent for translation, and to whom</h2>
@@ -47,7 +48,7 @@
 <p>Cloudflare runs a global network, so a request may be handled in a data center near you; the translation cache is kept in a European region. Microsoft Translator performs the translation on its own infrastructure. Translation data may therefore be processed outside Turkey and the European Economic Area. The data transferred is a single word and a language pair that is not linked to a person.</p>
 
 <h2>6. Retention and deletion</h2>
-<p>Data in your browser is deleted when you uninstall the extension. You can delete saved words one by one or all at once in the word notebook, and clear the site list in the settings page. Synced preferences can be removed in Chrome's settings. The server cache holds only (word, language pair, translation) records; because they are not linked to a person, they cannot be attributed to a specific individual.</p>
+<p>Data in your browser is deleted when you uninstall the extension. You can delete saved words one by one or all at once in the word notebook, and clear the site list in the settings page. Synced preferences can be removed in Chrome's settings. If you opted in to Google sign-in, you can delete your cloud account and all backed-up data at any time from the account menu in the settings page (or by emailing us); signing out stops sync without deleting your local words. The server translation cache holds only (word, language pair, translation) records; because they are not linked to a person, they cannot be attributed to a specific individual.</p>
 
 <h2>7. Your rights</h2>
 <p>Under Turkish KVKK Art. 11 you may ask whether your data is processed, request information, and ask for correction, deletion or objection. If you are in the European Union or the European Economic Area, you also have the GDPR rights of access, rectification, erasure, restriction, objection, and the right to lodge a complaint with a supervisory authority. Send requests to <a href="mailto:nadasmobile@proton.me">nadasmobile@proton.me</a>; they are answered within thirty days at the latest.</p>
@@ -70,8 +71,8 @@
 
 <section id="tr" lang="tr">
 <h1>Looptions Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
-<p>Son güncelleme: 19 Kasım 2026</p>
-<p>Looptions, video oynatıcılardaki altyazıları iki dilde birlikte gösteren bir Chrome eklentisidir. Hesap, reklam, analiz ve kullanım takibi içermez. Bu metin, eklentinin hangi verileri işlediğini, bunları kimlerle paylaştığını ve haklarınızı açıklar.</p>
+<p>Son güncelleme: 1 Aralık 2026</p>
+<p>Looptions, video oynatıcılardaki altyazıları iki dilde birlikte gösteren bir Chrome eklentisidir. Kullanmak için hesap gerekmez; reklam, analiz ve kullanım takibi içermez. Tarayıcı değiştirdiğinizde kelimelerinizin ve ayarlarınızın kaybolmaması için isteğe bağlı olarak Google ile giriş yapıp yedekleme açabilirsiniz. Bu metin, eklentinin hangi verileri işlediğini, bunları kimlerle paylaştığını ve haklarınızı açıklar.</p>
 
 <h2>1. Veri sorumlusu</h2>
 <p>Veri sorumlusu Looptions'ın geliştiricisidir. İletişim: <a href="mailto:nadasmobile@proton.me">nadasmobile@proton.me</a></p>
@@ -85,6 +86,7 @@
 <tr><td>Oynatıcının yüklediği altyazı dosyaları, sayfa ve video adresleri</td><td>Yalnızca bellekte, sayfa kapanınca silinir</td><td>Hayır</td></tr>
 <tr><td>Klavye kısayolları: basılan tuşun bir kısayol olup olmadığı denetlenir</td><td>Yalnızca bellekte; tuş basımları kaydedilmez</td><td>Hayır</td></tr>
 <tr><td>Çevirisi istenen kelime ve dil çifti</td><td>Çeviri sunucusu; önbellekte (kelime, dil çifti, çeviri) üçlüsü kalır</td><td>Evet: Cloudflare üzerindeki çeviri fonksiyonumuza, oradan Microsoft Translator'a</td></tr>
+<tr><td>İsteğe bağlı Google girişi: Google hesap kimliği, e-posta adresi, kayıtlı kelimeler, test yanıtları ve ayarlar</td><td>Cloudflare D1 veritabanı (Avrupa bölgesi), yalnızca giriş yapıp yedeklemeyi açarsanız</td><td>Evet, yalnızca isteğe bağlı giriş yaptığınızda</td></tr>
 </table>
 
 <h2>3. Çeviri için ne gönderilir, kimlerle paylaşılır</h2>
@@ -100,7 +102,7 @@
 <p>Cloudflare küresel bir ağda çalıştığından istekler size yakın bir veri merkezinde işlenebilir; çeviri önbelleği Avrupa bölgesinde tutulur. Microsoft Translator çeviriyi kendi altyapısında yapar. Bu nedenle çeviri verisi Türkiye ve Avrupa Ekonomik Alanı dışında işlenebilir. Aktarılan veri, kişiyle ilişkilendirilmeyen bir kelime ve dil çiftinden ibarettir.</p>
 
 <h2>6. Saklama ve silme</h2>
-<p>Tarayıcıdaki veriler eklentiyi kaldırdığınızda silinir. Kelime defterinde kelimeleri tek tek ya da toplu silebilir, site listesini ayarlar sayfasından temizleyebilirsiniz. Eşitlenen tercihleri Chrome ayarlarından silebilirsiniz. Sunucu önbelleği yalnızca (kelime, dil çifti, çeviri) kayıtlarını tutar; bunlar bir kişiyle ilişkilendirilmediği için belirli bir kişiye ait olarak tanımlanamaz.</p>
+<p>Tarayıcıdaki veriler eklentiyi kaldırdığınızda silinir. Kelime defterinde kelimeleri tek tek ya da toplu silebilir, site listesini ayarlar sayfasından temizleyebilirsiniz. Eşitlenen tercihleri Chrome ayarlarından silebilirsiniz. İsteğe bağlı Google girişi yaptıysanız, ayarlar sayfasındaki hesap menüsünden "Hesabı ve bulut verilerini sil" seçeneğiyle (veya bize e-posta göndererek) bulut hesabınızı ve yedeklenen tüm verilerinizi istediğiniz an silebilirsiniz; çıkış yapmak ise yereldeki kelimelerinizi silmeden yalnızca eşitlemeyi durdurur. Sunucu çeviri önbelleği yalnızca (kelime, dil çifti, çeviri) kayıtlarını tutar; bunlar bir kişiyle ilişkilendirilmediği için belirli bir kişiye ait olarak tanımlanamaz.</p>
 
 <h2>7. Haklarınız</h2>
 <p>KVKK m.11 uyarınca verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, düzeltme, silme ve işlemeye itiraz etme haklarına sahipsiniz. Avrupa Birliği veya Avrupa Ekonomik Alanı'ndaysanız GDPR kapsamındaki erişim, düzeltme, silme, işlemeyi sınırlama, itiraz ve şikâyet hakları da geçerlidir. Başvurularınızı <a href="mailto:nadasmobile@proton.me">nadasmobile@proton.me</a> adresine iletebilirsiniz; en geç otuz gün içinde yanıtlanır.</p>

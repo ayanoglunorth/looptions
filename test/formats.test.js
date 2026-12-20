@@ -42,3 +42,9 @@ test('cuesToVtt round-trips through parseSubtitle', () => {
   const cues = [{ start: 61.5, end: 3725.25, text: 'a\nb' }];
   assert.deepStrictEqual(DS.parseSubtitle(DS.cuesToVtt(cues)), cues);
 });
+
+test('parseAny reads TTML written with a namespace prefix (Prime Video)', () => {
+  const ttml = '<?xml version="1.0"?><tt:tt xmlns:tt="http://www.w3.org/ns/ttml"><tt:body><tt:div>' +
+    '<tt:p begin="00:00:01.500" end="00:00:03.000">Hello<tt:br/>there</tt:p></tt:div></tt:body></tt:tt>';
+  assert.deepStrictEqual(DS.parseAny(ttml), [{ start: 1.5, end: 3, text: 'Hello\nthere' }]);
+});

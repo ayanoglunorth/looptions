@@ -21,6 +21,7 @@
   const siteOn = key => DS.siteOn(prefs, host, key);
   const on = () => prefs.enabled && siteOn('ext');
   let overlay = null;
+  let holdUntil = 0; // a speed/seek key keeps a bare overlay alive until this time so its tag can show
   let myFrame = -1;
   let reqId = 0;
 
@@ -48,6 +49,7 @@
       if (!watched.has(v)) {
         watched.add(v);
         v.textTracks.addEventListener('addtrack', () => { scan(); apply(); });
+        v.textTracks.addEventListener('change', () => { if (overlay && !offVideo) hideNative(v); }); // a native track switched on later (the player re-enables it) must not paint under ours
       }
       const owned = new Set();
       for (const el of v.querySelectorAll('track[src]')) {
@@ -68,7 +70,7 @@
 
   document.addEventListener('looptions:to-ext', e => {
     let m; try { m = JSON.parse(e.detail); } catch { return; }
-    if (m.kind === 'reset') { sent.clear(); sources.clear(); localText.clear(); failed.clear(); send({ type: 'reset' }); }
+    if (m.kind === 'reset') { sent.clear(); sources.clear(); localText.clear(); failed.clear(); relabel.clear(); quizDone.clear(); loadSince = 0; settle.id = null; send({ type: 'reset' }); }
     if (m.kind === 'subtitle') {
       localText.set(m.url, m.text);
       report([{ id: m.url, url: m.url, source: 'network', lang: langCode(m.url) || DS.guessLang(m.text), label: fileName(m.url) }]);
@@ -105,12 +107,12 @@
   async function fetchText(track) {
     if (track.fetchIn !== 'page') {
       const r = await send({ type: 'fetch', url: track.url, format: track.format });
-      if (r?.text) return r.text;
+      if (r?.text?.trim()) return r.text;
       if (track.format === 'hls') throw new Error(r?.error || 'hls fetch failed');
     }
     const r = await pageFetch(track.url);
-    if (r.text != null) return r.text;
-    throw new Error(r.error);
+    if (r.text?.trim()) return r.text;
+    throw new Error(r.error || 'empty subtitle');
   }
 
   // ---- word translation: our translation server via background.js (only clicked words are sent) ----
@@ -228,19 +230,20 @@
       if (track.fetchIn === 'page' && track.frameId !== myFrame) return null; // only its own page can fetch it
       let arr = [], tries = 0;
       // On failure (e.g. YouTube's HTTP 429 on translations) show a fallback and retry slowly; never hammer the host.
-      const load = () => loadText(track).then(
-        text => {
-          arr = DS.parseAny(text);
-          const real = DS.checkLang(text, track.lang);
-          if (real !== track.lang) { relabel.set(track.id, real); failed.delete(track.id); apply(); } // mislabelled: pick again by its real language
-          else if (failed.delete(track.id)) apply();
-        },
-        e => {
-          console.warn('[looptions] fetch failed', track.url, String(e));
-          if (!failed.has(track.id)) { failed.add(track.id); apply(); }
-          if (tries < RETRY_MS.length) setTimeout(load, RETRY_MS[tries++]);
-        },
-      );
+      const load = () => loadText(track).then(text => {
+        const parsed = DS.parseAny(text);
+        if (!parsed.length) { textCache.delete(track.url); throw new Error('no cues'); }
+        return parsed;
+      }).then(parsed => {
+        arr = parsed;
+        const real = DS.checkLang(parsed.map(c => c.text).join('\n'), track.lang);
+        if (real !== track.lang) { relabel.set(track.id, real); failed.delete(track.id); apply(); } // mislabelled: pick again by its real language
+        else if (failed.delete(track.id)) apply();
+      }, e => {
+        console.warn('[looptions] fetch failed', track.url, String(e));
+        if (!failed.has(track.id)) { failed.add(track.id); apply(); }
+        if (tries < RETRY_MS.length) setTimeout(load, RETRY_MS[tries++]);
+      });
       load();
       fn = () => arr;
     }
@@ -252,7 +255,10 @@
     let best = null, area = 0;
     for (const v of document.querySelectorAll('video')) {
       const r = v.getBoundingClientRect();
-      if (r.width * r.height > area) { area = r.width * r.height; best = v; }
+      const a = r.width * r.height;
+      // Players keep a second, invisible <video> of the same size (preload, ads): never draw over it, and a playing one beats a paused one.
+      if (a && getComputedStyle(v).visibility === 'hidden') continue;
+      if (a > area || (a === area && best?.paused && !v.paused)) { area = a; best = v; }
     }
     return area >= 200 * 100 ? best : null;
   }
@@ -260,12 +266,36 @@
   const hiddenNative = new Set(); // native tracks we hid, shown again when the extension is switched off
   function hideNative(video) {
     for (const t of video.textTracks) if (t.mode === 'showing') { t.mode = 'hidden'; hiddenNative.add(t); }
+    video.setAttribute('data-looptions', ''); // ::cue is hidden only for the video we draw over, not for other videos on the page
     if (document.getElementById('looptions-hide')) return;
     const s = document.createElement('style');
     s.id = 'looptions-hide';
     s.textContent = '.jw-captions,.vjs-text-track-display,.plyr__captions,.art-subtitle,' +
-      '.ytp-caption-window-container,.player-timedtext{display:none!important}';
+      '.ytp-caption-window-container,.player-timedtext,[class*="atvwebplayersdk-captions-overlay"],[class*="atvwebplayersdk-captions-text"],[data-looptions-pv]{display:none!important}' +
+      'video[data-looptions]::cue{opacity:0!important;color:transparent!important;background:transparent!important;text-shadow:none!important}';
     (document.head || document.documentElement).appendChild(s);
+  }
+
+  function showCues() {
+    document.getElementById('looptions-hide')?.remove();
+    document.querySelectorAll('[data-looptions],[data-looptions-pv]').forEach(v => { v.removeAttribute('data-looptions'); v.removeAttribute('data-looptions-pv'); });
+  }
+
+  // Prime Video paints its own captions in obfuscated, changing markup. Whatever leaf element holds exactly the text we show is theirs: hide it.
+  // shortcut: only catches a Prime caption in a language we also show; a third language stays visible, the viewer turns it off in Prime's menu.
+  const flat = s => s.replace(/\s+/g, ' ').trim();
+  function hidePrimeCaptions(video, lines) {
+    const want = new Set();
+    for (const l of lines) {
+      const c = DS.findCue(l.getCues(), video.currentTime - l.offset);
+      if (c) [c.text, ...c.text.split('\n')].forEach(x => want.add(flat(x)));
+    }
+    want.delete('');
+    if (!want.size) return;
+    for (const el of document.querySelectorAll('span,div,p')) {
+      if (el.hasAttribute('data-looptions-pv') || ![...el.children].every(c => /^(BR|SPAN)$/.test(c.tagName))) continue;
+      if (want.has(flat(el.textContent))) el.setAttribute('data-looptions-pv', '');
+    }
   }
 
   function apply() {
@@ -280,29 +310,33 @@
     // The menu switch turns Looptions off for this video only; another video (or another src) starts on again.
     if (offVideo && (video !== offVideo || videoKey(video) !== offKey)) offVideo = null;
     // A video spoken in the viewer's own language starts off, unless they switched it on themselves.
-    if (video && !offVideo && userOnKey !== videoKey(video) && DS.spokenNative(allTracks, prefs)) { offVideo = video; offKey = videoKey(video); }
+    // The raw list is used: a failed or relabelled track must not hide what YouTube says is spoken.
+    if (video && !offVideo && userOnKey !== videoKey(video) && DS.spokenNative(data.tracks, prefs)) { offVideo = video; offKey = videoKey(video); }
     const off = !!offVideo;
     const lines = !video || off ? [] : [
       { getCues: getSource(s), offset: sel.offsetSecondary || 0, role: 'secondary', lang: s?.lang },
       { getCues: getSource(p), offset: sel.offsetPrimary || 0, role: 'primary', lang: p?.lang },
     ].filter(l => l.getCues);
-    if (off) {
+    // No subtitle yet (or none at all) on a watch page, or right after a shortcut: the overlay stays so the logo and the speed/seek tag still show.
+    // shortcut: width >= 480 is a guess that keeps hover previews and thumbnails out.
+    const bare = !!video && !off && !lines.length && (Date.now() < holdUntil || (DS.stageHost(host, location.pathname) && video.getBoundingClientRect().width >= 480));
+    if (off || bare) {
       hiddenNative.forEach(t => { t.mode = 'showing'; }); hiddenNative.clear();
-      document.getElementById('looptions-hide')?.remove();
+      showCues();
     }
-    if (!video || (!off && !lines.length)) {
-      overlay?.destroy(); overlay = null; document.getElementById('looptions-hide')?.remove();
+    if (!video || (!off && !lines.length && !bare)) {
+      overlay?.destroy(); overlay = null; showCues();
       if (!on()) { hiddenNative.forEach(t => { t.mode = 'showing'; }); hiddenNative.clear(); }
       return;
     }
-    if (!off) hideNative(video);
+    if (!off && !bare) { hideNative(video); if (DS.isPrimeHost(host)) hidePrimeCaptions(video, lines); }
     noteSeen();
     const notice = missingNotice(video, off, p, s);
     (overlay ||= DS.createOverlay()).set({
       video, lines, size: prefs.size, mode: prefs.mode, align: prefs.align, font: prefs.font, look: DS.lookVars(prefs),
       logo: prefs.logo, prefs: { ...prefs, enabled: !off }, sel, onPrefs: p => 'enabled' in p ? setVideoOff(!p.enabled, video) : setPrefs(p), onSel: patch => send({ type: 'setSel', sel: { ...data.sel, ...patch } }),
       onWord: (w, role) => lookupWord(w, role, lines), onSave: info => saveWord(info, lines),
-      quizTick: quizOn() && !off ? quizTick : undefined, quizCancel, notice,
+      quizTick: quizOn() && !off ? quizTick : undefined, quizCancel, notice, raise: DS.isPrimeHost(host),
     });
   }
 
@@ -367,6 +401,7 @@
     const secs = Math.max(0.1, +prefs.seekSecs || 5);
     const r = DS.videoAct(act, video, secs, +prefs.speedStep || 0.25);
     if (r.rate != null) video.playbackRate = r.rate; else video.currentTime = r.time;
+    if (!overlay && on()) { holdUntil = Date.now() + 2500; apply(); setTimeout(apply, 2600); } // no subtitles: still give the feedback
     // The icon says which act it was; the tag shows only the amount.
     if (r.rate != null) overlay?.flash(`${String(r.rate).replace('.', ',')}×`, act);
     else overlay?.flash(`${String(secs).replace('.', ',')} ${DS.t('sn', DS.uiLang(prefs))}`, act);

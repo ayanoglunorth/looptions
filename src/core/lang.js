@@ -113,6 +113,11 @@
   // Per-site switches: prefs.sites[host] = { ext: false } turns Looptions off there, { quiz: false } only the quiz. Default on.
   DS.siteHost = url => { try { return new URL(url).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } };
   DS.siteOn = (prefs, host, key) => prefs.sites?.[host]?.[key] !== false;
+  // Players whose page is a real watch screen: the logo and shortcut feedback stay even while no subtitle track is found yet.
+  // Amazon's shop pages also carry product videos, so there only the video paths count.
+  DS.isPrimeHost = host => /(^|\.)(primevideo\.com|amazon\.[a-z.]+)$/.test(host);
+  DS.stageHost = (host, path = '') => /(^|\.)(youtube\.com|netflix\.com|primevideo\.com)$/.test(host)
+    || (/(^|\.)amazon\.[a-z.]+$/.test(host) && /\/(gp\/video|video)(\/|$)/.test(path));
   DS.setSite = (sites, host, key, on) => ({ ...sites, [host]: { ...sites?.[host], [key]: on } });
   DS.QUIZ_SIZES = [10, 15, 20, 25, 30];
   DS.quizSize = prefs => (DS.QUIZ_SIZES.includes(prefs?.quizSize) ? prefs.quizSize : 20);

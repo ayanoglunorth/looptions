@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Looptions</string>
+    <string name="widget_desc">Kaydettiğin kelimeleri ana ekrandan tekrar et.</string>
+
+    <string name="streak_days">%d günlük seri</string>
+    <string name="streak_label">seri</string>
+    <string name="today_label">Bugün</string>
+    <string name="streak_none">Henüz seri yok</string>
+    <string name="today_progress">Bugün %1$d / %2$d</string>
+    <string name="start_practice">Pratiğe başla</string>
+    <string name="practice_more">Biraz daha çalış</string>
+    <string name="goal_done">Bugünkü kelimeler tamam</string>
+    <string name="words_count">%d kayıtlı kelime</string>
+    <string name="no_words_title">Henüz kelime yok</string>
+    <string name="no_words_body">Kelimeleri Looptions eklentisiyle kaydet, sonra buradan giriş yapıp getir.</string>
+    <string name="sign_in_google">Google ile giriş yap</string>
+    <string name="sync_now">Şimdi eşitle</string>
+    <string name="syncing">Eşitleniyor…</string>
+    <string name="sync_failed">Eşitlenemedi. Bağlantını kontrol et.</string>
+    <string name="add_widget">Widget\'ı ekle</string>
+    <string name="settings">Ayarlar</string>
+    <string name="back">Geri</string>
+    <string name="close">Kapat</string>
+
+    <string name="q_choice">Karşılığı hangisi?</string>
+    <string name="q_reverse">Hangi kelime?</string>
+    <string name="q_cloze">Boşluğa hangisi gelir?</string>
+    <string name="correct">Doğru</string>
+    <string name="wrong">Olmadı</string>
+    <string name="answer_was">Doğrusu: %s</string>
+    <string name="next">Sonraki</string>
+    <string name="round_done">Tur bitti</string>
+    <string name="round_score">%2$d sorudan %1$d doğru</string>
+    <string name="another_round">Bir tur daha</string>
+    <string name="finish">Bitir</string>
+    <string name="free_practice">Serbest pratik</string>
+
+    <string name="login_title">Giriş yap</string>
+    <string name="login_step1">Açılan giriş sayfasında bu kodu yaz, sonra Google hesabını seç.</string>
+    <string name="login_open">Giriş sayfasını aç</string>
+    <string name="login_waiting">Tarayıcıda bitirmeni bekliyorum…</string>
+    <string name="login_expired">İsteğin süresi doldu. Tekrar dene.</string>
+    <string name="login_hint">Kodu okumaya dönerken sayfa kapandıysa aşağıdaki düğmeye bas: kod aynı kalır.</string>
+    <string name="login_code_label">Giriş kodun</string>
+    <string name="login_left">Kalan süre: %1$s</string>
+
+    <string name="setting_goal">Günlük hedef</string>
+    <string name="setting_goal_hint">Seri için günde kaç soru</string>
+    <string name="setting_reminder">Günlük hatırlatma</string>
+    <string name="setting_reminder_hint">Yalnızca bugünkü kelimeler bitmediyse</string>
+    <string name="account">Hesap</string>
+    <string name="sign_out">Çıkış yap</string>
+    <string name="last_sync">Son eşitleme: %s</string>
+    <string name="never">hiç</string>
+
+    <string name="notif_channel">Günlük pratik</string>
+    <string name="notif_title">Kelimelerin seni bekliyor</string>
+    <string name="notif_body">Birkaç soru serini sürdürür.</string>
+    <string name="notif_body_streak">%d günlük seri. Birkaç soru onu sürdürür.</string>
+
+    <string name="w_open_app">Looptions\'ı aç</string>
+    <string name="w_no_words">Kelimelerini getirmek için giriş yap</string>
+    <string name="w_done_title">Bugünlük tamam</string>
+    <string name="w_word_of_day">Günün kelimesi</string>
+    <string name="w_done_more">Bir tur daha</string>
+    <string name="words_title">Kayıtlı kelimeler</string>
+    <string name="words_search">Kelime ara</string>
+    <string name="word_due">Sırada</string>
+    <string name="words_none">Eşleşen kelime yok</string>
+    <string name="words_open">Tümünü gör</string>
+    <string name="app_version">Looptions %s</string>
+    <string name="up_next">Sırada</string>
+    <string name="nothing_due">Şu an sırada kelime yok. Güzel iş.</string>
+    <string name="widget_title">Ana ekran widget\'ı</string>
+    <string name="widget_body">Uygulamayı açmadan birkaç soru cevapla.</string>
+    <string name="get_extension">Chrome eklentisini indir</string>
+    <string name="tag_widget">Ana ekran</string>
+    <string name="tag_browser">Tarayıcı</string>
+    <string name="chrome_title">Chrome\'da kelime kaydet</string>
+    <string name="chrome_body">İzlerken kaydettiğin kelimeler burada görünür.</string>
+    <string name="this_week">Bu hafta</string>
+</resources>

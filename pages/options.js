@@ -489,9 +489,108 @@
   addEventListener('hashchange', showPage);
   showPage();
 
+  // Optional Google sign-in & cloud sync controls in the header bar.
+  let auth = null;
+  let authBusy = false, authCode = '', authCancelled = false, authTimer = 0;
+  const AUTH_MS = 180_000;
+  const setAuthMenu = open => {
+    $('authMenu').hidden = !open;
+    $('authBtn').setAttribute('aria-expanded', String(open));
+  };
+  const renderAuth = () => {
+    const btn = $('authBtn');
+    btn.disabled = authBusy;
+    $('codeModal').hidden = !(authBusy && authCode);
+    if (authBusy) {
+      btn.classList.remove('signed');
+      $('authLabel').textContent = authCode ? t('Doğrulama kodu: {0}', authCode) : t('Giriş bekleniyor…');
+      setAuthMenu(false);
+      return;
+    }
+    if (auth?.email) {
+      btn.classList.add('signed');
+      $('authLabel').textContent = auth.email;
+      $('authEmail').textContent = auth.email;
+      $('authSyncState').textContent = t('Eşitlendi');
+    } else {
+      btn.classList.remove('signed');
+      $('authLabel').textContent = t('Verilerini yedekle');
+      setAuthMenu(false);
+    }
+  };
+  chrome.storage.local.get('auth').then(r => { auth = r.auth || null; renderAuth(); });
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // The code sits in a centered card while the login tab is open; it counts down to the same deadline the wait uses.
+  const showCode = startedAt => {
+    $('codeDigits').textContent = authCode;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((startedAt + AUTH_MS - Date.now()) / 1000));
+      $('codeLeft').textContent = t('Kalan süre: {0}', `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`);
+      $('codeLeft').classList.toggle('low', left <= 30);
+    };
+    tick(); clearInterval(authTimer); authTimer = setInterval(tick, 1000);
+    $('codeCancel').focus();
+  };
+  const cancelAuth = () => { authCancelled = true; };
+  $('codeCancel').addEventListener('click', cancelAuth);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !$('codeModal').hidden) cancelAuth(); });
+  async function waitForAuth(start, startedAt) {
+    const deadline = startedAt + AUTH_MS;
+    let errors = 0;
+    while (Date.now() < deadline && !authCancelled) {
+      await sleep(1500);
+      const tabAlive = start.tabId == null || await chrome.tabs.get(start.tabId).then(() => true, () => false);
+      const poll = await chrome.runtime.sendMessage({
+        type: 'authPoll', state: start.state, verifier: start.verifier, tabId: start.tabId,
+      }).catch(e => ({ error: String(e) }));
+      if (poll?.done) return '';
+      // A passing network or rate-limit error must not end a sign-in the user is still completing; a stored session means the sync step failed.
+      if (poll?.error && (++errors >= 3 || (await chrome.storage.local.get('auth')).auth)) return poll.error;
+      if (!tabAlive) return ''; // user closed the login tab
+      if (poll?.expired && Date.now() - startedAt > 15_000) return 'Giriş isteğinin süresi doldu';
+    }
+    return authCancelled ? '' : 'Giriş zaman aşımına uğradı';
+  }
+  $('authBtn').addEventListener('click', async () => {
+    if (authBusy) return;
+    if (auth?.email) { setAuthMenu($('authMenu').hidden); return; }
+    authBusy = true; authCancelled = false; renderAuth();
+    try {
+      const start = await chrome.runtime.sendMessage({ type: 'authStart' }).catch(e => ({ error: String(e) }));
+      if (start?.error || !start?.state) { if (start?.error) alert(t(start.error)); return; }
+      const startedAt = Date.now();
+      authCode = start.code || ''; renderAuth();
+      if (authCode) showCode(startedAt);
+      const err = await waitForAuth(start, startedAt);
+      if (err) alert(t(err));
+    } finally {
+      clearInterval(authTimer);
+      authBusy = false; authCode = '';
+      auth = (await chrome.storage.local.get('auth')).auth || null;
+      renderAuth();
+    }
+  });
+  $('authSyncBtn').addEventListener('click', async () => {
+    $('authSyncState').textContent = t('Eşitleniyor…');
+    const res = await chrome.runtime.sendMessage({ type: 'authSync' }).catch(e => ({ error: String(e) }));
+    $('authSyncState').textContent = res?.error ? t(res.error) : t('Eşitlendi');
+  });
+  $('authLogoutBtn').addEventListener('click', async () => {
+    await chrome.runtime.sendMessage({ type: 'authLogout' }).catch(() => {});
+    auth = null; setAuthMenu(false); renderAuth();
+  });
+  $('authDeleteBtn').addEventListener('click', async () => {
+    if (!confirm(t('Buluttaki hesabın ve yedeklenen verilerin silinecek. Bu cihazdaki kelimelerin kalır. Emin misin?'))) return;
+    const res = await chrome.runtime.sendMessage({ type: 'authDelete' }).catch(e => ({ error: String(e) }));
+    if (res?.error) { alert(t(res.error)); return; }
+    auth = null; setAuthMenu(false); renderAuth();
+  });
+  document.addEventListener('click', e => { if (!$('authBox').contains(e.target)) setAuthMenu(false); });
+
   chrome.storage.onChanged.addListener((ch, area) => {
     if (area === 'local' && ch.words) renderWords();
     if (area === 'local' && ch.seenSites) { seen = ch.seenSites.newValue || {}; renderSites(); }
+    if (area === 'local' && ch.auth) { auth = ch.auth.newValue || null; renderAuth(); }
     if (area === 'sync' && ch.prefs) { prefs = DS.mergePrefs(ch.prefs.newValue); render(); }
   });
   render();

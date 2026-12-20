@@ -11,3 +11,28 @@ CREATE TABLE IF NOT EXISTS usage (
   period TEXT PRIMARY KEY,
   chars  INTEGER NOT NULL DEFAULT 0
 );
+
+-- Optional Google sign-in and cloud sync (only created when a user opts in).
+CREATE TABLE IF NOT EXISTS users (
+  id         TEXT PRIMARY KEY, -- Google 'sub'
+  email      TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id    TEXT NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS auth_states (
+  state      TEXT PRIMARY KEY,
+  token      TEXT,
+  email      TEXT,
+  expires_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS user_data (
+  user_id    TEXT PRIMARY KEY,
+  words_json TEXT NOT NULL DEFAULT '[]',
+  vocab_json TEXT NOT NULL DEFAULT '{}',
+  prefs_json TEXT NOT NULL DEFAULT '{}',
+  updated_at INTEGER NOT NULL
+);
