@@ -48,8 +48,12 @@
               <li>Akşam hatırlatması</li>
             </ul>
             <p class="app-note">Google hesabınla giriş yap, kelimelerin telefonuna gelsin.</p>
-            <a class="btn-primary app-dl" href="https://github.com/ayanoglunorth/looptions/releases/download/android/looptions.apk" target="_blank" rel="noopener">APK’yı indir</a>
-            <small class="app-req">Android 8 veya üstü</small>
+            <div class="app-get">
+              <div class="app-qr" id="appQr" aria-hidden="true"></div>
+              <p>Telefonunun kamerasıyla tara, uygulama doğrudan inir.</p>
+            </div>
+            <a class="btn-primary app-dl" id="appDl" href="https://github.com/ayanoglunorth/looptions/releases/download/android/looptions.apk" target="_blank" rel="noopener">APK’yı indir</a>
+            <small class="app-req">Android 8 veya üstü. İndirince izin sorarsa “Bu kaynaktan izin ver” de.</small>
           </div>
         </div>
       </div>
@@ -231,6 +235,7 @@
 
   <script src="../src/core/lang.js"></script>
   <script src="../src/core/i18n.js"></script>
+  <script src="../src/core/qr.js"></script>
   <script src="../src/core/words-en.js"></script>
   <script src="../src/core/review.js"></script>
   <script src="../src/core/export.js"></script>

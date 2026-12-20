@@ -2,6 +2,8 @@
 (async () => {
   const DS = globalThis.DS;
   const $ = id => document.getElementById(id);
+  // The QR points at the same APK address as the download button, so a phone can fetch it straight from the screen.
+  $('appQr').innerHTML = DS.qrSvg($('appDl').href);
   let prefs = DS.mergePrefs((await chrome.storage.sync.get('prefs')).prefs);
   // Text set once at startup stays Turkish and DS.localize (end of render) translates it; text set later goes through t().
   const ui = () => DS.uiLang(prefs);
