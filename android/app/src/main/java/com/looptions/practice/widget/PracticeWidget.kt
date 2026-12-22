@@ -3,6 +3,7 @@ package com.looptions.practice.widget
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -83,7 +84,13 @@ class PracticeWidget : GlanceAppWidget() {
                 val o = manager.getAppWidgetOptions(id)
                 val size = DpSize(o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).dp, o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200).dp)
                 val views = GlanceRemoteViews().compose(context, size = size) { GlanceTheme { PracticeContent(context) } }
-                manager.updateAppWidget(id, views.remoteViews)
+                // The launcher reuses the old views when the new ones share their layout, and then drops the first answer button
+                // after a result card. Alternating between two identical roots makes it build the widget from scratch every time.
+                Store.widgetFlip = !Store.widgetFlip
+                val root = RemoteViews(context.packageName, if (Store.widgetFlip) R.layout.widget_root_a else R.layout.widget_root_b)
+                root.removeAllViews(android.R.id.background)
+                root.addView(android.R.id.background, views.remoteViews)
+                manager.updateAppWidget(id, root)
             }
         }
     }

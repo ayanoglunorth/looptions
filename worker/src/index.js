@@ -379,6 +379,7 @@ export default {
       await env.DB.prepare('INSERT OR REPLACE INTO translations (from_lang, to_lang, text_key, result) VALUES (?1, ?2, ?3, ?4)').bind(from, to, key, result).run().catch(() => {});
       return reply({ text: result });
     } catch (e) {
+      console.error('lookup failed:', e.message); // the client only gets "unavailable"; this keeps Microsoft's status
       if (e.message === 'quota') return reply({ error: 'quota' }, 429);
       return reply({ error: 'unavailable' }, e.message === 'unavailable' ? 503 : 502);
     }

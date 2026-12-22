@@ -7,3 +7,6 @@ compatibility_date = "2026-11-01"
 binding = "DB"
 database_name = "looptions"
 database_id = "50014604-1e55-47cf-9744-011c35b5cfa2"
+
+[observability]
+enabled = true

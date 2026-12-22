@@ -347,8 +347,9 @@
       held = null;
       const answers = [];
       // A meaning that does not arrive within 8 s counts as missing, so the card never waits forever.
+      const why = new Map(); // word -> the lookup's own error, shown instead of "no meaning"
       const meaning = (word, urgent) => Promise.race([
-        Promise.resolve().then(() => translate(word, urgent)).catch(() => ''),
+        Promise.resolve().then(() => translate(word, urgent)).catch(e => (why.set(word, e?.message), '')),
         new Promise(r => setTimeout(() => r(''), 8000)),
       ]);
       const done = words.map(w => meaning(w.word, false));
@@ -420,7 +421,7 @@
       // Back of the card, shown right after "Bilmiyorum": the word and its meaning.
       const meaningView = w => {
         const mean = el('p', 'qmean', '…');
-        meaning(w.word, true).then(t => { mean.textContent = t || T('Anlam bulunamadı'); });
+        meaning(w.word, true).then(t => { mean.textContent = t || T(why.get(w.word) || 'Anlam bulunamadı'); });
         card.dataset.view = 'meaning';
         card.replaceChildren(top(T('Anlamı · {0} / {1}', i + 1, words.length), true, () => { answers.pop(); ask(); }), el('p', 'qword', w.word), mean,
           button('qbtn prime wide', T(i + 1 < words.length ? 'Devam' : 'Özete geç'), next));
@@ -434,12 +435,13 @@
           const tr = el('span', 'qtr', '…');
           const save = button('qsave', T('Kaydet'), () => { if (!save.disabled) doSave(); });
           const doSave = () => done[a.k].then(t => {
+            if (!t) return; // never store a word without a meaning
             save.disabled = true;
             save.textContent = T('Kaydedildi');
             onSave?.({ word: a.word, translation: t });
           });
           saves.push(() => (save.disabled ? null : doSave()));
-          done[a.k].then(t => { tr.textContent = t || T('Anlam bulunamadı'); });
+          done[a.k].then(t => { tr.textContent = t || T(why.get(a.word) || 'Anlam bulunamadı'); if (!t) save.remove(); });
           const r = el('div', 'qtrow');
           r.append(el('b', null, a.word), tr, save);
           table.append(r);

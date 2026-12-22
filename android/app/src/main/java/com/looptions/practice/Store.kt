@@ -54,6 +54,10 @@ object Store {
         get() = sp.getString("session", null)?.let { runCatching { JSONObject(it) }.getOrNull() }
         set(v) = sp.edit().apply { if (v == null) remove("session") else putString("session", v.toString()) }.apply()
 
+    var widgetFlip: Boolean
+        get() = sp.getBoolean("widgetFlip", false)
+        set(v) = sp.edit().putBoolean("widgetFlip", v).apply()
+
     var goal: Int
         get() = sp.getInt("goal", 10)
         set(v) = sp.edit().putInt("goal", v).apply()
