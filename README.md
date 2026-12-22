@@ -91,7 +91,7 @@ Looptions does not download or store subtitles. It catches what the page already
 
 Supported formats are SRT, WebVTT, TTML/IMSC/DFXP and YouTube json3. Turkish SRT files are tried as UTF-8 first, then windows-1254. When a file does not declare its language, it is guessed from the most frequent words in the text. Words are split with `Intl.Segmenter` as they are drawn; the subtitle file itself is not changed.
 
-Word translations come from our own server (a Cloudflare Worker calling Microsoft Translator). If the server does not answer or the monthly quota runs out, the translation box shows a message and the rest of the extension keeps working.
+Word translations come from our own server, a Cloudflare Worker. An AI model (Gemma on Workers AI) translates the word, reading a clicked word in its subtitle line; if that fails, Microsoft Translator translates the word alone. After an update, meanings already in the notebook are refreshed once (the old one is kept in the data as `was`). If the server does not answer or the monthly quota runs out, the translation box shows a message and the rest of the extension keeps working.
 
 ## Install
 
@@ -109,13 +109,13 @@ There is no build step and no package manager. Chrome 111 or newer is required. 
 | Saved words, practice progress, quiz answers | `chrome.storage.local` | No |
 | Domains where the extension ran (up to 50) | `chrome.storage.local`, removable from the Sites page | No. Logos are read from Chrome's icon cache |
 | Subtitle files, page and video URLs | In memory only | No |
-| The clicked word (and up to ~20 words from the quiz summary) with its language pair | Translation server → Microsoft Translator | **Yes, the word and language pair only.** The page address, video title and any identifier are not sent. The server keeps no word or IP log; the cache holds only (word, language pair, translation). Hosting providers may keep their own infrastructure logs |
+| The clicked word with its subtitle line (and up to ~20 words from the quiz summary) with the language pair | Translation server → Cloudflare Workers AI or Microsoft Translator (word only) | **Yes: the word, the language pair and, for a clicked word, that line.** The page address, video title and any identifier are not sent. The server keeps no word or IP log; the cache holds only (word, language pair, translation, a hash of the line). Hosting providers may keep their own infrastructure logs |
 
 Data is not sold and is not used for anything beyond translation. There is no remote code; everything ships in the package. Uninstalling removes local data, and the word notebook supports single and bulk delete. Looptions does not decrypt DRM-protected content, and each site's own terms of use remain the user's responsibility. Full text, in Turkish and English and including the KVKK notice: [`docs/privacy.html`](docs/privacy.html).
 
 ## Known limits
 
-- Word translation has no context and does not find the root of a word ("running" does not become "run").
+- A clicked word is read within its own subtitle line only, so a sentence split over two lines can mislead it. The quiz and the Microsoft fallback use no context. Neither finds the root of a word ("running" does not become "run").
 - Burned-in (hardsub) subtitles and encrypted or custom-format subtitles (AES, base64 JSON and similar) are not read.
 - Nothing can be drawn over a `<video>` element that itself goes fullscreen. Players that fullscreen a wrapper work fine.
 - On live HLS streams only the segments listed at that moment are read.
@@ -158,7 +158,7 @@ Code is in [`worker/src/index.js`](worker/src/index.js) and tables in [`worker/s
 4. Optional Google sign-in and backup: in Google Cloud Console create an OAuth client of type "Web application" with the redirect URI `<workers.dev address>/auth/callback`, then run `npx wrangler secret put GOOGLE_CLIENT_ID` and `npx wrangler secret put GOOGLE_CLIENT_SECRET`, re-run the `d1 execute ... --file=schema.sql` command (it only adds the missing tables) and `npx wrangler deploy`. Secrets live only in Cloudflare (encrypted, read as `env.*`); never put them in `wrangler.toml`, in code, or in the extension. For `wrangler dev`, keep them in `worker/.dev.vars` (git-ignored).
 5. `node scripts/check-release.js` should print "release check passed".
 
-The server returns 429 at 1.8 million characters per month (Microsoft's F0 limit is 2 million) and at 100 thousand characters per day. Requests whose Origin is not `chrome-extension://` get 403.
+The server returns 429 at 1.8 million characters per month (Microsoft's F0 limit is 2 million) and at 100 thousand characters per day. The Workers AI binding in `wrangler.toml` needs no key; after 6,000 model calls in a day, or on any model error, Microsoft answers instead. Requests whose Origin is not `chrome-extension://` get 403.
 
 ## Licenses and sources
 

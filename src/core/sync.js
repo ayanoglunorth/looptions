@@ -25,6 +25,8 @@
         ...base,
         context: base.context || other.context || '',
         translation: base.translation || other.translation || '',
+        // A refreshed meaning (higher tv) wins whichever copy was reviewed last.
+        ...((other.tv || 0) > (base.tv || 0) && other.translation ? { translation: other.translation, tv: other.tv, was: other.was } : {}),
         at: Math.max(prev.at || 0, w.at || 0) || base.at || Date.now(),
       });
     };
@@ -32,6 +34,11 @@
     for (const w of local || []) put(w, true);
     return [...map.values()].sort((a, b) => (b.at || 0) - (a.at || 0));
   }
+
+  // Words saved before `cutoff` whose meaning has not been refreshed yet (see refreshMeanings in background.js).
+  const staleWords = (words, cutoff) => (words || []).filter(w => w?.word && !w.tv && (w.at || 0) < cutoff);
+  // The old meaning stays in `was`, so a bad refresh can be undone.
+  const withMeaning = (words, key, text) => words.map(w => (wordKey(w) === key && !w.tv ? { ...w, translation: text, was: w.translation, tv: 1 } : w));
 
   // Merge deletion tombstones ({ [wordKey]: deletedAtMs }), dropping entries superseded by re-added words and capping size.
   function mergeDeletedWords(localDel, remoteDel, liveWords, maxEntries = 5000) {
@@ -81,6 +88,8 @@
 
   DS.wordKey = wordKey;
   DS.mergeWords = mergeWords;
+  DS.staleWords = staleWords;
+  DS.withMeaning = withMeaning;
   DS.mergeDeletedWords = mergeDeletedWords;
   DS.mergeVocab = mergeVocab;
   DS.mergeSyncPrefs = mergeSyncPrefs;

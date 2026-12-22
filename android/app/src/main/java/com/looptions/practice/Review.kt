@@ -96,6 +96,10 @@ object Review {
             val other = if (pickNew) prev else w
             base.put("context", base.optString("context").ifEmpty { other.optString("context") })
             base.put("translation", base.optString("translation").ifEmpty { other.optString("translation") })
+            // A refreshed meaning (higher tv) wins whichever copy was reviewed last.
+            if (other.optInt("tv", 0) > base.optInt("tv", 0) && other.optString("translation").isNotEmpty()) {
+                base.put("translation", other.optString("translation")).put("tv", other.optInt("tv")).put("was", other.optString("was"))
+            }
             base.put("at", maxOf(prev.optLong("at", 0), w.optLong("at", 0)))
             map[k] = base
         }

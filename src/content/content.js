@@ -117,17 +117,18 @@
 
   // ---- word translation: our translation server via background.js (only clicked words are sent) ----
 
-  const translateText = (text, from, to) => send({ type: 'lookup', word: text, from, to })
+  const translateText = (text, from, to, context) => send({ type: 'lookup', word: text, from, to, context })
     .then(r => { if (!r?.text) throw new Error(r?.error || 'Çeviri yok'); return r.text; });
 
-  // Click-to-translate: only the clicked word is sent, never the whole track.
+  // Click-to-translate: only the clicked word and the line it sits in are sent, never the whole track.
   const wordCache = new Map();
-  function lookupWord(word, role, lines) {
+  function lookupWord(word, role, lines, context = '') {
     const pair = DS.lookupPair(role, lines, prefs);
     if (!pair) return Promise.reject(new Error('no language pair'));
-    const k = `${pair.from}>${pair.to}:${word.toLowerCase()}`;
+    const line = context.replace(/\s+/g, ' ').trim().slice(0, 300);
+    const k = `${pair.from}>${pair.to}:${word.toLowerCase()}:${line}`;
     if (!wordCache.has(k)) {
-      const p = translateText(word, pair.from, pair.to);
+      const p = translateText(word, pair.from, pair.to, line);
       p.catch(() => wordCache.delete(k));
       wordCache.set(k, p);
     }
@@ -335,7 +336,7 @@
     (overlay ||= DS.createOverlay()).set({
       video, lines, size: prefs.size, mode: prefs.mode, align: prefs.align, font: prefs.font, look: DS.lookVars(prefs),
       logo: prefs.logo, prefs: { ...prefs, enabled: !off }, sel, onPrefs: p => 'enabled' in p ? setVideoOff(!p.enabled, video) : setPrefs(p), onSel: patch => send({ type: 'setSel', sel: { ...data.sel, ...patch } }),
-      onWord: (w, role) => lookupWord(w, role, lines), onSave: info => saveWord(info, lines),
+      onWord: (w, role, context) => lookupWord(w, role, lines, context), onSave: info => saveWord(info, lines),
       quizTick: quizOn() && !off ? quizTick : undefined, quizCancel, notice, raise: DS.isPrimeHost(host),
     });
   }

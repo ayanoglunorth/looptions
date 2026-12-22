@@ -17,7 +17,7 @@
 
 <section id="en" lang="en">
 <h1>Looptions Privacy Policy</h1>
-<p>Last updated: 1 December 2026</p>
+<p>Last updated: 22 December 2026</p>
 <p>Looptions is a Chrome extension that shows video subtitles in two languages at once. No account is required, and it has no ads, analytics or usage tracking. If you choose to sign in with Google to back up your word notebook and settings across browsers, that cloud sync is strictly optional. This policy explains what data the extension handles, who receives it, and what your rights are.</p>
 
 <h2>1. Data controller</h2>
@@ -31,13 +31,13 @@
 <tr><td>Domain names of sites where the extension ran (up to 50) and last-use time</td><td>In the browser (<code>chrome.storage.local</code>); shown and deletable in the settings page</td><td>No</td></tr>
 <tr><td>Subtitle files the player loads, page and video addresses</td><td>In memory only, discarded when the page closes</td><td>No</td></tr>
 <tr><td>Keyboard shortcuts: a pressed key is only checked against your shortcut list</td><td>In memory only; key presses are not recorded</td><td>No</td></tr>
-<tr><td>A word to be translated and its language pair</td><td>Translation server; the cache keeps a (word, language pair, translation) triple</td><td>Yes: to our translation function on Cloudflare, which calls Microsoft Translator</td></tr>
+<tr><td>A word to be translated, its language pair and, for a clicked word, the subtitle line it is in</td><td>Translation server; the cache keeps the word, language pair, translation and a one-way fingerprint of the line, never the line itself</td><td>Yes: to our translation function on Cloudflare, which uses Cloudflare Workers AI and, if that fails, Microsoft Translator (word only)</td></tr>
 <tr><td>Optional Google sign-in: Google account ID, email address, saved words, quiz answers and preferences</td><td>Cloudflare D1 database (European region), only if you sign in to back up your data</td><td>Yes, only when you opt in to sign in</td></tr>
 </table>
 
 <h2>3. What is sent for translation, and to whom</h2>
-<p>When you click a word, or when the pre-video word quiz (if you turned it on) prepares its word list, only the word and the language pair are sent for translation. The page address, video title, user ID and the rest of the subtitles are never sent. The pre-video word quiz is off by default.</p>
-<p>The request reaches our translation function on Cloudflare, which obtains the translation from Microsoft Translator. Cloudflare and Microsoft act as processors. Microsoft states that it does not store text submitted for text translation. With every request the Cloudflare network technically processes your connection address (IP); Looptions does not record it or use it for any other purpose. The service providers may keep their own infrastructure logs under their own policies.</p>
+<p>When you click a word, the word, the language pair and the subtitle line you clicked are sent, so that the meaning fits that sentence. When the pre-video word quiz (if you turned it on) prepares its word list, only the words and the language pair are sent. After an update that improves translations, the words already in your notebook are sent once more, each with its saved sentence if it has one, to refresh their meanings. The page address, video title, user ID and the rest of the subtitles are never sent. The pre-video word quiz is off by default.</p>
+<p>The request reaches our translation function on Cloudflare, which gives the word to an AI model, with its line if there is one (Google's Gemma, run by Cloudflare Workers AI; Cloudflare states that it does not use this content to train models). If the model cannot answer, the function sends the word alone to Microsoft Translator. Cloudflare and Microsoft act as processors. Microsoft states that it does not store text submitted for text translation. With every request the Cloudflare network technically processes your connection address (IP); Looptions does not record it or use it for any other purpose. The service providers may keep their own infrastructure logs under their own policies.</p>
 <p>Data is not sold, not used for advertising, and not processed for anything other than translation and word practice. No human reads user data.</p>
 <p>Provider policies: <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, <a href="https://www.microsoft.com/en-us/privacy/privacystatement">Microsoft</a>.</p>
 
@@ -45,7 +45,7 @@
 <p>Translation is processed as a result of a request you make inside the extension (clicking a word or turning on the word quiz). The processing is necessary to provide the service you requested (GDPR Art. 6(1)(b); Turkish KVKK Art. 5/2-c). Data kept in your browser stays on your device and is not collected by Looptions.</p>
 
 <h2>5. International transfers</h2>
-<p>Cloudflare runs a global network, so a request may be handled in a data center near you; the translation cache is kept in a European region. Microsoft Translator performs the translation on its own infrastructure. Translation data may therefore be processed outside Turkey and the European Economic Area. The data transferred is a single word and a language pair that is not linked to a person.</p>
+<p>Cloudflare runs a global network, so a request may be handled in a data center near you; the translation cache is kept in a European region. Cloudflare Workers AI and Microsoft Translator perform the translation on their own infrastructure. Translation data may therefore be processed outside Turkey and the European Economic Area. The data transferred is a word, a language pair and, for a clicked word, one subtitle line, none of them linked to a person.</p>
 
 <h2>6. Retention and deletion</h2>
 <p>Data in your browser is deleted when you uninstall the extension. You can delete saved words one by one or all at once in the word notebook, and clear the site list in the settings page. Synced preferences can be removed in Chrome's settings. If you opted in to Google sign-in, you can delete your cloud account and all backed-up data at any time from the account menu in the settings page (or by emailing us); signing out stops sync without deleting your local words. The server translation cache holds only (word, language pair, translation) records; because they are not linked to a person, they cannot be attributed to a specific individual.</p>
@@ -71,7 +71,7 @@
 
 <section id="tr" lang="tr">
 <h1>Looptions Gizlilik Politikası ve KVKK Aydınlatma Metni</h1>
-<p>Son güncelleme: 1 Aralık 2026</p>
+<p>Son güncelleme: 22 Aralık 2026</p>
 <p>Looptions, video oynatıcılardaki altyazıları iki dilde birlikte gösteren bir Chrome eklentisidir. Kullanmak için hesap gerekmez; reklam, analiz ve kullanım takibi içermez. Tarayıcı değiştirdiğinizde kelimelerinizin ve ayarlarınızın kaybolmaması için isteğe bağlı olarak Google ile giriş yapıp yedekleme açabilirsiniz. Bu metin, eklentinin hangi verileri işlediğini, bunları kimlerle paylaştığını ve haklarınızı açıklar.</p>
 
 <h2>1. Veri sorumlusu</h2>
@@ -85,13 +85,13 @@
 <tr><td>Eklentinin çalıştığı sitelerin alan adı (en çok 50) ve son kullanım zamanı</td><td>Tarayıcıda (<code>chrome.storage.local</code>); ayarlar sayfasında görülür ve silinebilir</td><td>Hayır</td></tr>
 <tr><td>Oynatıcının yüklediği altyazı dosyaları, sayfa ve video adresleri</td><td>Yalnızca bellekte, sayfa kapanınca silinir</td><td>Hayır</td></tr>
 <tr><td>Klavye kısayolları: basılan tuşun bir kısayol olup olmadığı denetlenir</td><td>Yalnızca bellekte; tuş basımları kaydedilmez</td><td>Hayır</td></tr>
-<tr><td>Çevirisi istenen kelime ve dil çifti</td><td>Çeviri sunucusu; önbellekte (kelime, dil çifti, çeviri) üçlüsü kalır</td><td>Evet: Cloudflare üzerindeki çeviri fonksiyonumuza, oradan Microsoft Translator'a</td></tr>
+<tr><td>Çevirisi istenen kelime, dil çifti ve tıklanan kelimede geçtiği altyazı satırı</td><td>Çeviri sunucusu; önbellekte kelime, dil çifti, çeviri ve satırın geri döndürülemez bir özeti kalır, satırın kendisi kalmaz</td><td>Evet: Cloudflare üzerindeki çeviri fonksiyonumuza; o da Cloudflare Workers AI'yi, olmazsa Microsoft Translator'ı (yalnız kelime) kullanır</td></tr>
 <tr><td>İsteğe bağlı Google girişi: Google hesap kimliği, e-posta adresi, kayıtlı kelimeler, test yanıtları ve ayarlar</td><td>Cloudflare D1 veritabanı (Avrupa bölgesi), yalnızca giriş yapıp yedeklemeyi açarsanız</td><td>Evet, yalnızca isteğe bağlı giriş yaptığınızda</td></tr>
 </table>
 
 <h2>3. Çeviri için ne gönderilir, kimlerle paylaşılır</h2>
-<p>Bir kelimeye tıkladığınızda ya da (açtıysanız) video öncesi kelime testi kelime listesini hazırladığında, yalnızca ilgili kelime ve dil çifti çeviri için gönderilir. Sayfa adresi, video adı, kullanıcı kimliği ve altyazının geri kalanı gönderilmez. Video öncesi kelime testi varsayılan olarak kapalıdır.</p>
-<p>İstek, Cloudflare üzerinde çalışan çeviri fonksiyonumuza ulaşır; fonksiyon çeviriyi Microsoft Translator'dan alır. Cloudflare ve Microsoft veri işleyen olarak hizmet verir. Microsoft, metin çevirisinde gönderilen metni saklamadığını belirtir. Her istekte Cloudflare ağı bağlantı adresinizi (IP) teknik olarak işler; Looptions bu adresi kaydetmez ve başka bir amaçla kullanmaz. Hizmet sağlayıcılar kendi altyapı kayıtlarını kendi politikalarına göre tutabilir.</p>
+<p>Bir kelimeye tıkladığınızda, anlam o cümleye uysun diye kelime, dil çifti ve tıkladığınız altyazı satırı gönderilir. (Açtıysanız) video öncesi kelime testi kelime listesini hazırladığında yalnızca kelimeler ve dil çifti gönderilir. Çevirileri iyileştiren bir güncellemeden sonra, defterinizdeki kelimeler anlamları yenilensin diye (kayıtlı cümlesi varsa onunla birlikte) bir kez daha gönderilir. Sayfa adresi, video adı, kullanıcı kimliği ve altyazının geri kalanı gönderilmez. Video öncesi kelime testi varsayılan olarak kapalıdır.</p>
+<p>İstek, Cloudflare üzerinde çalışan çeviri fonksiyonumuza ulaşır; fonksiyon kelimeyi (varsa geçtiği satırla birlikte) bir yapay zekâ modeline verir (Google'ın Gemma modeli, Cloudflare Workers AI üzerinde çalışır; Cloudflare bu içeriği model eğitiminde kullanmadığını belirtir). Model cevap veremezse yalnızca kelime Microsoft Translator'a gönderilir. Cloudflare ve Microsoft veri işleyen olarak hizmet verir. Microsoft, metin çevirisinde gönderilen metni saklamadığını belirtir. Her istekte Cloudflare ağı bağlantı adresinizi (IP) teknik olarak işler; Looptions bu adresi kaydetmez ve başka bir amaçla kullanmaz. Hizmet sağlayıcılar kendi altyapı kayıtlarını kendi politikalarına göre tutabilir.</p>
 <p>Veriler satılmaz, reklam için kullanılmaz ve çeviri ile kelime çalışması dışında hiçbir amaçla işlenmez. İnsanlar kullanıcı verisini okumaz.</p>
 <p>Sağlayıcı politikaları: <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare</a>, <a href="https://www.microsoft.com/en-us/privacy/privacystatement">Microsoft</a>.</p>
 
@@ -99,7 +99,7 @@
 <p>Çeviri, kullanıcının eklenti içinde yaptığı bir talebin (bir kelimeye tıklamak ya da kelime testini açmak) sonucu işlenir. İşleme, talep edilen hizmetin sunulması için gereklidir (KVKK m.5/2-c; GDPR m.6/1-b). Tarayıcıda tutulan veriler yalnızca sizin cihazınızdadır ve Looptions tarafından toplanmaz.</p>
 
 <h2>5. Yurt dışına aktarım</h2>
-<p>Cloudflare küresel bir ağda çalıştığından istekler size yakın bir veri merkezinde işlenebilir; çeviri önbelleği Avrupa bölgesinde tutulur. Microsoft Translator çeviriyi kendi altyapısında yapar. Bu nedenle çeviri verisi Türkiye ve Avrupa Ekonomik Alanı dışında işlenebilir. Aktarılan veri, kişiyle ilişkilendirilmeyen bir kelime ve dil çiftinden ibarettir.</p>
+<p>Cloudflare küresel bir ağda çalıştığından istekler size yakın bir veri merkezinde işlenebilir; çeviri önbelleği Avrupa bölgesinde tutulur. Cloudflare Workers AI ve Microsoft Translator çeviriyi kendi altyapılarında yapar. Bu nedenle çeviri verisi Türkiye ve Avrupa Ekonomik Alanı dışında işlenebilir. Aktarılan veri, kişiyle ilişkilendirilmeyen bir kelime, bir dil çifti ve tıklanan kelimede bir altyazı satırıdır.</p>
 
 <h2>6. Saklama ve silme</h2>
 <p>Tarayıcıdaki veriler eklentiyi kaldırdığınızda silinir. Kelime defterinde kelimeleri tek tek ya da toplu silebilir, site listesini ayarlar sayfasından temizleyebilirsiniz. Eşitlenen tercihleri Chrome ayarlarından silebilirsiniz. İsteğe bağlı Google girişi yaptıysanız, ayarlar sayfasındaki hesap menüsünden "Hesabı ve bulut verilerini sil" seçeneğiyle (veya bize e-posta göndererek) bulut hesabınızı ve yedeklenen tüm verilerinizi istediğiniz an silebilirsiniz; çıkış yapmak ise yereldeki kelimelerinizi silmeden yalnızca eşitlemeyi durdurur. Sunucu çeviri önbelleği yalnızca (kelime, dil çifti, çeviri) kayıtlarını tutar; bunlar bir kişiyle ilişkilendirilmediği için belirli bir kişiye ait olarak tanımlanamaz.</p>

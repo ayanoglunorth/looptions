@@ -91,3 +91,16 @@ test('mergeWords: the newer review wins even when its box is lower', () => {
   assert.strictEqual(DS.mergeWords([wrong], [stale])[0].box, 1);
   assert.strictEqual(DS.mergeWords([stale], [wrong])[0].box, 1);
 });
+
+test('refreshed meanings: who is stale, what changes, and they survive a merge with an older copy', () => {
+  const old = { word: 'miss', from: 'en', to: 'tr', translation: 'bayan', at: 100, box: 2, rv: 500 };
+  const later = { ...old, word: 'new', at: 300 };
+  assert.deepStrictEqual(DS.staleWords([old, later, { ...old, word: 'done', tv: 1 }], 200), [old]);
+  const [next] = DS.withMeaning([old], DS.wordKey(old), 'özlemek');
+  assert.deepStrictEqual(next, { ...old, translation: 'özlemek', was: 'bayan', tv: 1 });
+  // the other device reviewed it later with the old meaning: progress from there, meaning from here
+  const [merged] = DS.mergeWords([{ ...old, box: 3, rv: 900 }], [next]);
+  assert.strictEqual(merged.box, 3);
+  assert.strictEqual(merged.translation, 'özlemek');
+  assert.strictEqual(merged.tv, 1);
+});

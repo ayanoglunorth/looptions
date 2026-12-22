@@ -291,7 +291,7 @@
       const seq = ++tipSeq;
       fill('…');
       tip.hidden = false;
-      Promise.resolve(cfg.onWord(w.textContent, role)).then(
+      Promise.resolve(cfg.onWord(w.textContent, role, shownText[role] || '')).then(
         t => {
           if (seq !== tipSeq) return;
           fill(t || '?');

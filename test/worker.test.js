@@ -85,6 +85,56 @@ test('worker: rejects bad input and foreign origins, stops at the daily cap', as
   assert.strictEqual((await call(env, { text: 'word', from: 'en', to: 'tr' })).status, 429);
 });
 
+const azureEnv = ai => ({ DB: fakeDb(), MS_TRANSLATOR_KEY: 'k', MS_TRANSLATOR_REGION: 'r', AI: ai });
+const fakeAi = answer => { const seen = []; return { seen, run: async (model, input) => { seen.push(input); return { choices: [{ message: { content: answer } }] }; } }; };
+const line = 'We are taking a break.';
+
+test('worker: a subtitle line gets the meaning from the model, cached per line', async () => {
+  const ai = fakeAi('ara'), env = azureEnv(ai);
+  const calls = msFetch([{ translations: [{ normalizedTarget: 'kırmak' }] }]);
+  const ask = context => call(env, { text: 'break', from: 'en', to: 'tr', context });
+  assert.deepStrictEqual((await ask(line)).json, { text: 'ara', ai: true });
+  assert.deepStrictEqual((await ask(line)).json, { text: 'ara', ai: true });
+  assert.strictEqual(ai.seen.length, 1);
+  assert.ok(ai.seen[0].messages[1].content.includes(line));
+  await ask('Do not break it.');
+  assert.strictEqual(ai.seen.length, 2);
+  assert.strictEqual(calls(), 0); // Azure never called
+});
+
+test('worker: falls back to Azure without a usable model answer', async () => {
+  const bad = [
+    { run: async () => { throw new Error('out of neurons'); } },
+    fakeAi('��zmek'), fakeAi(''), fakeAi('x'.repeat(81)), fakeAi('bir\niki'),
+  ];
+  for (const ai of bad) {
+    msFetch([{ translations: [{ normalizedTarget: 'kırmak' }] }]);
+    assert.deepStrictEqual((await call(azureEnv(ai), { text: 'break', from: 'en', to: 'tr', context: line })).json, { text: 'kırmak' });
+  }
+  const ai = fakeAi('ara'), env = azureEnv(ai);
+  msFetch([{ translations: [{ normalizedTarget: 'kırmak' }] }]);
+  env.DB.usage.set('ai:' + new Date().toISOString().slice(0, 10), 6000);
+  assert.deepStrictEqual((await call(env, { text: 'break', from: 'en', to: 'tr', context: line })).json, { text: 'kırmak' });
+  assert.strictEqual(ai.seen.length, 0);
+});
+
+test('worker: without a usable line the model gives common meanings', async () => {
+  const ai = fakeAi('kırmak, ara'), env = azureEnv(ai);
+  for (const context of [undefined, 42, 'no such word here']) {
+    assert.deepStrictEqual((await call(env, { text: 'break', from: 'en', to: 'tr', context })).json, { text: 'kırmak, ara', ai: true });
+  }
+  assert.strictEqual(ai.seen.length, 1);
+  assert.strictEqual(ai.seen[0].messages[1].content, 'Word: break');
+});
+
+test('worker: a hanging model call is asked again', async () => {
+  let n = 0;
+  const env = azureEnv({ run: () => (n++ ? Promise.resolve({ response: 'ara' }) : new Promise(() => {})) });
+  msFetch([{ translations: [{ normalizedTarget: 'kırmak' }] }]);
+  assert.deepStrictEqual((await call(env, { text: 'break', from: 'en', to: 'tr', context: line })).json, { text: 'ara', ai: true });
+  assert.strictEqual(n, 2);
+});
+
 test('worker: sign-in needs the extension code, PKCE verifier, and round-trips sync and account deletion', async () => {
   const env = { DB: fakeDb(), GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'csec' };
   const { state, verifier } = newLogin();
